@@ -1,4 +1,10 @@
-# XSXAI — GitHub sürüm arşivi
+# XSX AI (XSXAI) — Türkçe yapay zekâ uygulaması
+
+XSX AI, Gemini ve OpenAI’yi tek tarayıcı uygulamasında birleştiren bir yapay zekâ projesidir. Bu depo uygulamanın GitHub Pages sürümüdür: **https://xsxai.github.io/**. Google’da yayınlanan tam uygulama ise **https://xsx-ai-7wjm1cod60m.qoder.website/app.html** adresindedir.
+
+## Sürümler ve indirmeler
+
+1.0, 2.0, 2.1, 2.2, 2.3, 2.4, 3.0 Nova ve 3.1 Nova tek tek açılır. İndirme merkezinde bütün sürümler Web ZIP’i, Windows güvenli ZIP ve Windows EXE bulunur. Dosyalar tek bir LZMA paketinden tarayıcıda geri kurulur ve SHA-256 ile doğrulanır.
 
 Bu GitHub Pages kopyası yalnızca sürümleri gösterir. Giriş sayfası ve `surumler.html`, tek sürüm bağlantılarını ve geliştirici notunu içerir; Google/Qoder üzerindeki tam site olduğu gibi bırakılmıştır. Tek sürüm sayfaları `surum/1-0.html` … `surum/3-1.html` içindedir. VR bu kopyada listelenmez; VR bölümü Google/Qoder sitesinde korunur.
 

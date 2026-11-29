@@ -13,16 +13,34 @@
   <meta property="og:title" content="XSXAI Sürümleri — GitHub" />
   <meta property="og:description" content="1.0’dan 3.1 Nova’ya kadar bütün XSXAI sürümleri tek tek açılır; kurulum ve indirme anlatımıyla." />
   <meta property="og:url" content="https://xsxai.github.io/surumler.html" />
-  <meta property="og:image" content="https://xsxai.github.io/assets/icons/icon-1024.png" />
+  <meta property="og:image" content="https://xsxai.github.io/assets/icons/xsxai-cover.png" />
   <meta property="og:locale" content="tr_TR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="XSXAI Sürümleri — GitHub" />
   <meta name="twitter:description" content="1.0’dan 3.1 Nova’ya kadar bütün XSXAI sürümleri tek tek açılır; kurulum ve indirme anlatımıyla." />
-  <meta name="twitter:image" content="https://xsxai.github.io/assets/icons/icon-1024.png" />
+  <meta name="twitter:image" content="https://xsxai.github.io/assets/icons/xsxai-cover.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/xsxai-avatar.png" />
   <link rel="stylesheet" href="css/site.css?v=3.1.0-4" />
-  <link rel="stylesheet" href="css/releases-gallery.css?v=3.1.0-31" />
+  <link rel="stylesheet" href="css/releases-gallery.css?v=3.1.0-32" />
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"SoftwareApplication","name":"XSX AI","alternateName":"XSXAI","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, Web, Meta Quest 3","description":"Türkçe yapay zekâ uygulaması: 1.0’dan 3.1 Nova’ya kadar bütün sürümler tarayıcıda açılır.","url":"https://xsxai.github.io/","image":"https://xsxai.github.io/assets/icons/xsxai-cover.png","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+  </script>
+  <style>
+    .dl-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:26px; }
+    .dl-card { position:relative; display:flex; flex-direction:column; gap:8px; padding:20px; min-height:154px; border:1px solid rgba(255,255,255,.14); border-radius:16px; background:radial-gradient(circle at 100% 0%,rgba(255,45,45,.14),transparent 36%),#121217; color:#fff; text-decoration:none; box-shadow:0 14px 30px #0005; }
+    .dl-card:hover { border-color:#ff2d2d; transform:translateY(-2px); }
+    .dl-card strong { font-size:18px; }
+    .dl-card small { color:#b9b9c2; font-size:12px; line-height:1.5; }
+    .dl-tag { align-self:flex-start; padding:3px 8px; border-radius:999px; background:rgba(255,230,0,.14); color:#ffe600; font-size:10px; font-weight:900; letter-spacing:1px; }
+    .dl-btn { margin-top:auto; display:inline-block; padding:9px 13px; border-radius:10px; background:#ff2d2d; color:#fff; font-size:12px; font-weight:900; letter-spacing:.8px; text-align:center; }
+    .dl-note { margin-top:16px; color:#c9c9cf; font-size:13px; line-height:1.6; }
+    .dl-note a { color:#ffe600; }
+    .google-app { margin-top:22px; padding:18px 20px; border:1px solid rgba(255,230,0,.32); border-radius:16px; background:rgba(255,230,0,.05); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+    .google-app p { margin:0; color:#e8e8ed; font-size:14px; }
+    .google-app a { display:inline-flex; align-items:center; min-height:44px; padding:10px 16px; border-radius:11px; background:#ffe600; color:#0a0a0a; font-size:12px; font-weight:900; letter-spacing:.6px; text-decoration:none; }
+    @media (max-width:760px) { .dl-grid { grid-template-columns:1fr; } }
+  </style>
 </head>
 <body class="page-releases">
   <div class="scroll-bar" aria-hidden="true"><i id="scroll-bar-fill"></i></div>
@@ -37,11 +55,12 @@
         <span>XSXAI<small>SÜRÜMLER · GITHUB</small></span>
       </a>
       <nav class="site-nav" aria-label="Sürüm menüsü">
+        <a href="#indirmeler">İndirmeler</a>
         <a class="nav-releases" href="surumler.html" aria-current="page">Sürümler</a>
         <a href="#tek-surumler">Tek sürümler</a>
-        <a href="#gelistirici">Geliştirici</a>
+        <a href="https://xsx-ai-7wjm1cod60m.qoder.website/app.html" target="_blank" rel="noopener noreferrer">Google uygulaması</a>
       </nav>
-      <a class="header-cta" href="indir/XSX-AI-Tum-Surumler-Web.zip" download>Tümünü indir</a>
+      <a class="header-cta" href="#indirmeler">İndirmeler</a>
     </div>
   </header>
 
@@ -52,7 +71,44 @@
         <h1>XSXAI <span>sürümleri</span></h1>
         <p class="rel-hero-lead">Bu GitHub kopyasında <strong>yalnızca sürümler</strong> var. 1.0’dan 3.1 Nova’ya kadar her sürüm kendi bağlantısında açılır; nasıl çalıştığı ve nasıl indirileceği kartlarda yazılıdır. Google ve Qoder tarafındaki tam site olduğu gibi kalır.</p>
         <div class="rel-hero-actions">
-          <a class="rel-btn rel-btn-win" href="indir/XSX-AI-Tum-Surumler-Web.zip" download>Bütün sürümler · ZIP</a>
+          <a class="rel-btn rel-btn-win" href="#indirmeler">İndirmelere git</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="indirmeler" aria-labelledby="indirmeler-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">İndirme merkezi</span>
+            <h2 id="indirmeler-title">Dosyalar <em>doğrulanarak</em> gelir</h2>
+          </div>
+          <p class="section-sub">Dosyalar tek bir LZMA paketinden tarayıcıda yeniden kurulur. Service Worker varsa doğrudan, yoksa yerel olarak açılır; her indirme SHA-256 ile kontrol edilir. Otomatik başlamazsa ekrandaki hazır bağlantıya dokun.</p>
+        </div>
+        <div class="dl-grid">
+          <a class="dl-card" href="indir/XSX-AI-Tum-Surumler-Web.zip" download>
+            <span class="dl-tag">ÖNERİLEN</span>
+            <strong>Bütün sürümler</strong>
+            <small>Web ZIP · 33,5 MB · 1.0’dan 3.1 Nova’ya kadar bütün sürümler, EXE’siz.</small>
+            <span class="dl-btn">İNDİR</span>
+          </a>
+          <a class="dl-card" href="indir/XSX-AI-Windows-Guvenli.zip" download>
+            <span class="dl-tag">GÜVENLİ</span>
+            <strong>Windows güvenli paket</strong>
+            <small>ZIP · 33,5 MB · İçinde OKUBENI.txt ve SHA256.txt doğrulama dosyaları.</small>
+            <span class="dl-btn">İNDİR</span>
+          </a>
+          <a class="dl-card" href="indir/XSX-AI-Windows.exe" download>
+            <span class="dl-tag">EXE</span>
+            <strong>Windows kurulum</strong>
+            <small>EXE · 33,5 MB · İmzasız çalıştırılabilir dosya; güvenli ZIP ile doğrulayabilirsin.</small>
+            <span class="dl-btn">İNDİR</span>
+          </a>
+        </div>
+        <p class="dl-note">Doğrulama değerleri: <a href="indir/SHA256.txt" target="_blank" rel="noopener">SHA256.txt</a> · Kurulum notları: <a href="indir/OKUBENI.txt" target="_blank" rel="noopener">OKUBENI.txt</a>. İndirmeler hiçbir sunucuya anahtar göndermez; Gemini/OpenAI anahtarını yalnızca uygulamada girersin.</p>
+        <div class="google-app">
+          <p><strong>Uygulamanın Google’daki yayınlanan sürümü</strong> de hazır. Arama sonuçlarındaki tam site buradan açılır.</p>
+          <a href="https://xsx-ai-7wjm1cod60m.qoder.website/app.html" target="_blank" rel="noopener noreferrer">Google’daki uygulamayı aç →</a>
         </div>
       </div>
     </section>
