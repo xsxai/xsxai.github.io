@@ -29,7 +29,7 @@
     if (!box) return;
     var ua = navigator.userAgent || '';
     if (/Quest|OculusBrowser/i.test(ua)) {
-      box.textContent = 'Meta Quest algılandı. VR oturumu Google/Qoder sitesindeki VR sayfasından açılır; bu arşivde yalnızca sürüm dosyaları ve indirmeler bulunur.';
+      box.textContent = 'Meta Quest algılandı. VR paketini buradan indirip BASLAT-VR.html ile açabilirsin; VR oturumu Google/Qoder sitesindeki VR sayfasında çalışır.';
     } else if (/Windows/i.test(ua)) {
       box.textContent = 'Bilgisayar algılandı. En kolay yol Windows kurulum EXE; dosyaları incelemek istersen Windows güvenli ZIP içindeki BASLAT.bat ile başlat.';
     } else if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
@@ -69,6 +69,59 @@
     return 'Anahtar yalnızca bu cihazda saklandı.';
   }
 
+  /* XSX KEY: gerçek API anahtarı DEĞİLDİR. Yalnızca bu cihazda tutulan yerel profil etiketidir. */
+  function cleanName(raw) {
+    return fold(String(raw || '').trim()).replace(/\s+/g, ' ').slice(0, 80);
+  }
+  function localSalt() {
+    try {
+      if (window.crypto && crypto.getRandomValues) {
+        var bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      }
+    } catch (e) {}
+    return Date.now().toString(16) + Math.random().toString(16).slice(2);
+  }
+  function simpleDigest(text) {
+    var h1 = 0x811c9dc5, h2 = 0x1000193;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 + c, 0x01000193) >>> 0;
+    }
+    var hex = ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+    return hex;
+  }
+  function digestHex(text) {
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve(simpleDigest(text));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buffer) {
+      return Array.prototype.map.call(new Uint8Array(buffer), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }).catch(function () { return simpleDigest(text); });
+  }
+  function createXsxKey(raw) {
+    var name = cleanName(raw);
+    if (!name) return Promise.resolve({ error: 'Önce profil adını yaz.' });
+    var salt = localSalt();
+    return digestHex('XSXAI|' + name + '|' + salt).then(function (hex) {
+      var body = hex.slice(0, 16).toUpperCase().match(/.{1,4}/g).join('-');
+      return { key: 'XSXAI-' + body, name: name, salt: salt };
+    });
+  }
+  function saveXsxKey(raw) {
+    return createXsxKey(raw).then(function (out) {
+      if (out.error) return out.error;
+      var s = readSettings();
+      s.xsxKey = out.key;
+      s.xsxProfileName = out.name;
+      s.xsxKeySalt = out.salt;
+      if (!writeSettings(s)) return 'Tarayıcı depolaması kapalı; XSX KEY kaydedilemedi.';
+      var result = $('xsx-helper-xsx-result');
+      if (result) { result.value = out.key; result.hidden = false; }
+      return 'XSX KEY oluşturuldu: ' + out.key + ' · Bu bir API anahtarı değildir; yalnızca bu cihazdaki profil adındır.';
+    });
+  }
+
   function css() {
     var el = document.createElement('style');
     el.id = 'xsx-helper-style';
@@ -87,6 +140,8 @@
       '#xsx-helper .xsx-status{margin-top:10px;padding:9px 11px;border-radius:10px;background:#ffffff0d;color:#ffe600;font-size:12px;word-break:break-word}',
       '#xsx-helper a{color:#ffe600}',
       '#xsx-helper .xsx-proposal{margin-top:8px;padding:10px;border:1px solid #22c55e55;border-radius:10px;background:#22c55e12;color:#d9ffe6}',
+      '#xsx-helper .xsx-hint{margin:6px 0;color:#ffe600;font-size:11px}',
+      '#xsx-helper .xsx-token{font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}',
       '#xsx-helper .xsx-close{position:absolute;right:12px;top:10px;border:0;background:none;color:#aaa;font-size:20px;cursor:pointer}'
     ].join('\n');
     document.head.appendChild(el);
@@ -123,8 +178,10 @@
       '</div>',
       '<div data-panel="key" hidden>',
       '<p>BYOK: Google veya OpenAI anahtarını yalnızca sen girersin. XSXAI adına paylaşılan veya üretilen gerçek API anahtarı yoktur.</p>',
-      '<select id="xsx-helper-provider"><option value="google">Google Gemini</option><option value="openai">OpenAI</option></select>',
+      '<select id="xsx-helper-provider"><option value="xsx">XSX KEY · ücretsiz yerel profil</option><option value="google" selected>Google Gemini</option><option value="openai">OpenAI</option></select>',
+      '<p class="xsx-hint" id="xsx-helper-xsx-note" hidden>XSX KEY, girdiğin isimden ve bu cihazdaki rastgele tuzdan üretilir. API erişimi vermez; Gemini/OpenAI için resmî anahtar gerekir.</p>',
       '<input id="xsx-helper-key" type="password" autocomplete="off" placeholder="Kendi anahtarını yapıştır" />',
+      '<input id="xsx-helper-xsx-result" class="xsx-token" type="text" readonly hidden aria-label="Oluşturulan XSX KEY" />',
       '<button type="button" class="xsx-go" id="xsx-helper-save">Anahtarı cihazıma kaydet</button>',
       '<p><a id="xsx-helper-create" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Kendi anahtarını resmî sitede oluştur →</a></p>',
       '</div>',
@@ -142,11 +199,41 @@
     });
     var provider = $('xsx-helper-provider');
     var create = $('xsx-helper-create');
-    provider.addEventListener('change', function () { create.href = LINKS[provider.value]; });
-    $('xsx-helper-save').addEventListener('click', function () {
+    var keyInput = $('xsx-helper-key');
+    var saveButton = $('xsx-helper-save');
+    var xsxNote = $('xsx-helper-xsx-note');
+    var xsxResult = $('xsx-helper-xsx-result');
+
+    function updateProviderMode() {
+      var isXsx = provider.value === 'xsx';
+      keyInput.type = isXsx ? 'text' : 'password';
+      keyInput.placeholder = isXsx ? 'Profil adın (ör. Ahmet)' : 'Kendi anahtarını yapıştır';
+      saveButton.textContent = isXsx ? 'XSX KEY oluştur' : 'Anahtarı cihazıma kaydet';
+      if (xsxNote) xsxNote.hidden = !isXsx;
+      if (create) {
+        create.hidden = isXsx;
+        if (!isXsx) create.href = LINKS[provider.value] || LINKS.google;
+      }
+      var existing = isXsx ? (readSettings().xsxKey || '') : '';
+      if (xsxResult) { xsxResult.value = existing; xsxResult.hidden = !existing; }
+    }
+    provider.addEventListener('change', updateProviderMode);
+    updateProviderMode();
+
+    saveButton.addEventListener('click', function () {
       var status = $('xsx-helper-status');
-      status.textContent = saveKey(provider.value, $('xsx-helper-key').value);
-      $('xsx-helper-key').value = '';
+      if (provider.value === 'xsx') {
+        saveXsxKey(keyInput.value).then(function (message) {
+          status.textContent = message;
+          keyInput.value = '';
+          updateProviderMode();
+        }).catch(function (e) {
+          status.textContent = 'XSX KEY oluşturulamadı: ' + (e.message || 'bilinmiyor');
+        });
+        return;
+      }
+      status.textContent = saveKey(provider.value, keyInput.value);
+      keyInput.value = '';
     });
     $('xsx-helper-analyze').addEventListener('click', analyze);
     $('xsx-helper-input').addEventListener('keydown', function (event) {
@@ -186,7 +273,16 @@
           panel.querySelectorAll('.xsx-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === 'key')); });
           panel.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== 'key'; });
         }
-        status.textContent = 'Kendi anahtarını resmî siteden alıp aşağıya yapıştır.';
+        if (target === 'xsx') {
+          var select = $('xsx-helper-provider');
+          if (select) {
+            select.value = 'xsx';
+            select.dispatchEvent(new Event('change'));
+          }
+          status.textContent = 'Profil adını yaz; XSX KEY bu cihazda üretilecek.';
+        } else {
+          status.textContent = 'Kendi anahtarını resmî siteden alıp aşağıya yapıştır.';
+        }
       }
       holder.hidden = true;
     });
@@ -200,7 +296,8 @@
     'JSON yanıt ver: {"action":"url|hash|key","target":"..."}',
     'İzinli URL hedefleri: surum/1-0.html, surum/2-0.html, surum/2-1.html, surum/2-2.html, surum/2-3.html, app.html, surum/3-0.html, surum/3-1.html, surumler.html, index.html, vr.html.',
     'İzinli hash hedefi: #indirmeler. Anahtar isteğinde action=key.',
-    'Başka dosya, komut, anahtar üretimi veya izin dışı eylem önerme. Emin değilsen action="none" de.'
+    'XSX KEY isteğinde action=key ve target="xsx"; bu yalnızca yerel profil etiketidir, gerçek API anahtarı değildir.',
+    'Başka dosya, komut, gerçek anahtar üretimi veya izin dışı eylem önerme. Emin değilsen action="none" de.'
   ].join(' ');
 
   function withAI(raw) {
@@ -233,7 +330,14 @@
 
   function allowed(decision) {
     if (!decision || !decision.action) return null;
-    if (decision.action === 'key') return { label: 'Anahtar kurulum panelini aç', action: 'key', target: '' };
+    if (decision.action === 'key') {
+      var xsx = decision.target === 'xsx';
+      return {
+        label: xsx ? 'XSX KEY kurulum panelini aç' : 'Anahtar kurulum panelini aç',
+        action: 'key',
+        target: xsx ? 'xsx' : ''
+      };
+    }
     if (decision.action === 'hash' && decision.target === '#indirmeler') {
       return { label: 'İndirme merkezine git', action: 'hash', target: '#indirmeler' };
     }
@@ -264,6 +368,10 @@
   }
 
   function localAnalyze(q) {
+    if (/xsx\s*key|xsx anahtar|kendi key|ücretsiz key/i.test(q)) {
+      propose('XSX KEY oluştur', 'key', 'xsx');
+      return;
+    }
     if (/anahtar|key|api|gemini|openai/i.test(q)) {
       propose('Anahtar kurulum panelini aç', 'key', '');
       return;
