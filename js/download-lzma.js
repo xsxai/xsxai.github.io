@@ -5,14 +5,14 @@
   var XSX_FILES = {
     'XSX-AI-Windows.exe': { start: 0, size: 33520128 },
   'XSX-AI-Tum-Surumler-Web.zip': { start: 33520128, size: 33510412 },
-  'XSX-AI-VR-3.1.0-Quest.zip': { start: 67030540, size: 16778292 },
-  'XSX-AI-Windows-Guvenli.zip': { start: 83808832, size: 33524716 }
+  'XSX-AI-VR-3.1.0-Quest.zip': { start: 67030540, size: 8515321 },
+  'XSX-AI-Windows-Guvenli.zip': { start: 75545861, size: 33523986 }
   };
   var XSX_HASHES = {
     'XSX-AI-Windows.exe': '8a8fdb176edff046a150e3d0126e63a59027f8900f2ac9d74d637139200d98bd',
     'XSX-AI-Tum-Surumler-Web.zip': '6eb094a21780d1497e5741c0079a590aab0e1d4419d2c64f99d0eca75624100d',
-    'XSX-AI-VR-3.1.0-Quest.zip': '09b672fd7afe13cd0370b4817ceea12523369cd2cbbbbd5d390659ef4855fb60',
-    'XSX-AI-Windows-Guvenli.zip': '85a7e51fe1a6fac66b4cb0f9fa188171f5d36a1a83c5bce41e8eb30dbd43f7a9'
+    'XSX-AI-VR-3.1.0-Quest.zip': '7f5dd8e94076082904d95d6a20c3afa2e2c5b2d5a41db0b3be980d1e00ecf8c4',
+    'XSX-AI-Windows-Guvenli.zip': 'f0119091270675d5f00893878615fa55918c15c5c04a269fda5c274cb0e4f0d8'
   };
   var script = document.currentScript;
   var workerUrl = script && script.src ? new URL('lzma-worker.js', script.src).href : null;
