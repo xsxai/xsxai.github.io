@@ -3,15 +3,15 @@
 importScripts('./js/lzma-d.js');
 
 /* Her yayında VERSION artırılmalı; eski önbellek activate sırasında silinir. */
-var VERSION = '3.1.0-38';
+var VERSION = '3.1.0-39';
 var CACHE = 'xsx-ai-v' + VERSION;
 
 var XSX_COMBINED = '/indir/xsx-ai-downloads.lzma';
 var XSX_FILES = {
-  '/indir/XSX-AI-Windows.exe': { start: 0, size: 33535766 },
-  '/indir/XSX-AI-Tum-Surumler-Web.zip': { start: 33535766, size: 33533016 },
-  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 67068782, size: 8516179 },
-  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 75584961, size: 33542776 }
+  '/indir/XSX-AI-Windows.exe': { start: 0, size: 33540176 },
+  '/indir/XSX-AI-Tum-Surumler-Web.zip': { start: 33540176, size: 33537426 },
+  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 67077602, size: 8517066 },
+  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 75594668, size: 33547261 }
 };
 var XSX_RAW_PROMISE = null;
 function xsxScopeHref(path) { return new URL(path.replace(/^\//, ''), self.registration.scope).href; }

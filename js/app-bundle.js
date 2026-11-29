@@ -18445,6 +18445,7 @@
     { id: 'appearance', label: 'Görünüm', icon: 'palette' },
     { id: 'language', label: 'Dil', icon: 'globe' },
     { id: 'api', label: 'API Bağlantısı', icon: 'key' },
+    { id: 'analysis', label: 'XSX Analiz', icon: 'sparkles' },
     { id: 'fullaccess', label: 'Tam Erişim', icon: 'terminal' },
     { id: 'voice', label: 'Ses', icon: 'volume' },
     { id: 'permissions', label: 'İzin Merkezi', icon: 'shield' },
@@ -18519,6 +18520,29 @@
     }
     if (refs.robotMode2) {
       refs.robotMode2.textContent = ready ? 'API • ' + (XSX.settings.apiModel || 'Model') : 'Yerel çekirdek';
+    }
+  }
+
+  function refreshXsxAnalysis() {
+    var key = window.XSXHelper && XSXHelper.xsxKey ? XSXHelper.xsxKey() : '';
+    if (refs.xsxProfileKey) refs.xsxProfileKey.textContent = key || 'Henüz oluşturulmadı';
+  }
+
+  function runXsxAnalysis() {
+    if (!refs.xsxAnalysisInput) return;
+    var text = refs.xsxAnalysisInput.value;
+    if (window.XSXHelper && XSXHelper.analyze) {
+      XSXHelper.analyze(text, refs.xsxAnalysisProposal, refs.xsxAnalysisStatus);
+      return;
+    }
+    if (refs.xsxAnalysisStatus) {
+      refs.xsxAnalysisStatus.textContent = 'Yardımcı paneli bu sayfada yüklü değil; XSX KEY yine bu cihazda saklanır.';
+    }
+  }
+
+  function openXsxAnalysis() {
+    if (window.XSXHelper && XSXHelper.openSettings) {
+      XSXHelper.openSettings(refs.xsxAnalysisInput ? refs.xsxAnalysisInput.value : '');
     }
   }
 
@@ -19229,6 +19253,25 @@
             '</div>' +
           '</section>' +
 
+          '<section class="settings-card" id="set-analysis">' +
+            '<div class="settings-card-head"><span class="settings-icon">' + XSX.icon('sparkles') + '</span><div><h3>XSX Analiz</h3><p>Ücretsiz yerel analiz veya kendi anahtarınla çalışan yardımcı. Öneriler her zaman onay ister.</p></div></div>' +
+            '<div class="settings-card-body">' +
+              '<div class="settings-row"><div><strong>XSX KEY profili</strong><span data-role="xsx-profile-key">Henüz oluşturulmadı</span></div>' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-role="open-xsx-analysis">' + XSX.icon('sparkles') + '<span>Paneli aç</span></button></div>' +
+              '<div class="field"><label class="label" for="set-analysis-input">Talimat</label>' +
+                '<textarea class="input" id="set-analysis-input" data-role="xsx-analysis-input" rows="3" maxlength="1200" placeholder="Örn: 3.1 sayfasını aç"></textarea>' +
+                '<span class="hint">Kendi Gemini/OpenAI anahtarın bağlıysa analiz onu kullanır; anahtar yoksa Big Pickle adına ücretsiz yerel kural analizi çalışır.</span></div>' +
+              '<div class="api-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-role="xsx-analysis-run">' + XSX.icon('sparkles') + '<span>Analiz et</span></button>' +
+              '</div>' +
+              '<div class="api-state" data-role="xsx-analysis-status">Hazır.</div>' +
+              '<div class="xsx-settings-proposal" data-role="xsx-analysis-proposal" hidden style="margin-top:10px;padding:10px;border:1px solid rgba(34,197,94,.35);border-radius:10px;background:rgba(34,197,94,.08)"></div>' +
+              '<div class="notice notice-safe">' + XSX.icon('lock') +
+                '<div><strong>Ücretsiz ve güvenli</strong><p>Big Pickle adına gizli veya paylaşılan API anahtarı yoktur. Yerel analiz cihazında çalışır; gerçek model istersen kendi anahtarını API Bağlantısı bölümüne girersin.</p></div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+
           '<section class="settings-card" id="set-fullaccess">' +
             '<div class="settings-card-head"><span class="settings-icon">' + XSX.icon('terminal') + '</span><div><h3>Tam erişim</h3><p>XSX bu bilgisayarda her şeyi görebilir, okuyabilir, yazabilir, silebilir ve çalıştırabilir. Tüm yetkiler açık; istediğin an kapatabilirsin.</p></div></div>' +
             '<div class="settings-card-body">' +
@@ -19412,6 +19455,10 @@
     refs.apiAuto = el.querySelector('[data-role="api-auto"]');
     refs.testBtn = el.querySelector('[data-role="verify-api"]');
     refs.testResult = el.querySelector('[data-role="test-result"]');
+    refs.xsxProfileKey = el.querySelector('[data-role="xsx-profile-key"]');
+    refs.xsxAnalysisInput = el.querySelector('[data-role="xsx-analysis-input"]');
+    refs.xsxAnalysisStatus = el.querySelector('[data-role="xsx-analysis-status"]');
+    refs.xsxAnalysisProposal = el.querySelector('[data-role="xsx-analysis-proposal"]');
     refs.faMaster = el.querySelector('[data-role="fa-master"]');
     refs.faState = el.querySelector('[data-role="fa-state"]');
     refs.faAdminState = el.querySelector('[data-role="fa-admin-state"]');
@@ -19470,6 +19517,7 @@
     refreshFullAccess();
     toggleThemeCards();
     updateModeUi();
+    refreshXsxAnalysis();
     if (XSX.ai.isReady() && XSX.ai.status().state !== 'ok') scheduleVerify(700);
 
     if (!XSX.speech.ttsSupported && !XSX.speech.openAITtsReady()) {
@@ -19631,6 +19679,15 @@
       updateModeUi();
     });
     refs.testBtn.addEventListener('click', testConnection);
+    var xsxAnalysisBtn = el.querySelector('[data-role="xsx-analysis-run"]');
+    if (xsxAnalysisBtn) xsxAnalysisBtn.addEventListener('click', runXsxAnalysis);
+    if (refs.xsxAnalysisInput) {
+      refs.xsxAnalysisInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); runXsxAnalysis(); }
+      });
+    }
+    var xsxPanelBtn = el.querySelector('[data-role="open-xsx-analysis"]');
+    if (xsxPanelBtn) xsxPanelBtn.addEventListener('click', openXsxAnalysis);
 
     el.querySelector('[data-role="clear-key"]').addEventListener('click', function () {
       var info = XSX.ai.providerInfo();
@@ -19819,6 +19876,7 @@
       refreshPermissionCenter();
       refreshSecurity();
       refreshProfileToggle();
+      refreshXsxAnalysis();
       refreshWhatsappPanel();
       if (params && params.section) {
         setTimeout(function () { scrollToSection(params.section); }, 90);
@@ -19826,7 +19884,7 @@
     }
   };
 })(window.XSX = window.XSX || {});
-;
+
 /* ===== js/workspaces/hub.js ===== */
 ;/* XSX AI V2 — Merkez paneli */
 (function (XSX) {
