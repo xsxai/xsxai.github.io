@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ahmetkayasaroglu366-code.github.io/sitemap.xml
+Sitemap: https://xsxai.github.io/sitemap.xml
