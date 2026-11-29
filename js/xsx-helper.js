@@ -157,6 +157,11 @@
   function propose(label, action, target) {
     var holder = $('xsx-helper-proposal');
     var status = $('xsx-helper-status');
+    if (isGithub && action === 'url' && /vr\.html/i.test(target)) {
+      if (status) status.textContent = 'VR yalnızca Google/Qoder sitesinde açılır; bu arşivde sürüm dosyaları ve indirmeler bulunur.';
+      if (holder) holder.hidden = true;
+      return;
+    }
     if (!holder) return;
     holder.hidden = false;
     holder.textContent = '';
