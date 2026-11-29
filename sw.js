@@ -10,8 +10,8 @@ var XSX_COMBINED = '/indir/xsx-ai-downloads.lzma';
 var XSX_FILES = {
   '/indir/XSX-AI-Windows.exe': { start: 0, size: 33540176 },
   '/indir/XSX-AI-Tum-Surumler-Web.zip': { start: 33540176, size: 33537426 },
-  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 67077602, size: 8517066 },
-  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 75594668, size: 33547261 }
+  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 67077602, size: 8517063 },
+  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 75594665, size: 33547261 }
 };
 var XSX_RAW_PROMISE = null;
 function xsxScopeHref(path) { return new URL(path.replace(/^\//, ''), self.registration.scope).href; }
