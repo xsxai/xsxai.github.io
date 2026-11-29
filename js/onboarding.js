@@ -33,11 +33,7 @@
   var pending = null;
   var toastTimer = null;
 
-  var CHOICES = [
-    { id: 'phone', label: '1. TELEFON' },
-    { id: 'computer', label: '2. BİLGİSAYAR' },
-    { id: 'vr', label: '3. VR (META QUEST 3 ÖZEL)' }
-  ];
+  var CHOICES = [];
 
   var PLATFORMS = {
     windows: {
@@ -121,7 +117,7 @@
       var open = card.querySelector('.device-open');
       if (open) open.setAttribute('aria-current', 'true');
     }
-    if (ui.chipLabel) ui.chipLabel.textContent = 'Platform: ' + info(platform).label + ' · Değiştir';
+    if (ui.chipLabel) ui.chipLabel.textContent = 'XSX AI';
     renderPanel();
   }
 
@@ -158,7 +154,7 @@
     }
 
     if (platform === 'vr') {
-      box.appendChild(download('Quest paketini indir', href('indir/XSX-AI-VR-3.1.0-Quest.zip'), 'Quest 3 · WebXR · logo dahil', 'vr'));
+      box.appendChild(download('Quest paketini indir', href('indir/'), 'Quest 3 · WebXR · logo dahil', 'vr'));
     } else if (platform === 'android' || platform === 'ios') {
       box.appendChild(download('Telefon paketini indir', href('indir/XSX-AI-Tum-Surumler-Web.zip'), 'PWA · bütün sürümler', 'phone'));
       box.appendChild(download('Telefon ZIP yedeği', href('indir/XSX-AI-Tum-Surumler-Web.zip'), 'Tarayıcıda açılır web paketi', 'phone'));
@@ -174,9 +170,9 @@
   function buildUI() {
     ui.chip = el('button', 'xsx-platform-chip');
     ui.chip.type = 'button';
-    ui.chip.setAttribute('aria-label', 'Platformu değiştir');
+    ui.chip.setAttribute('aria-label', 'XSX AI menüsü');
     ui.chip.appendChild(el('span', 'xsx-chip-dot'));
-    ui.chipLabel = el('span', '', platform ? 'Platform: ' + info(platform).label + ' · Değiştir' : 'Platform seç · Değiştir');
+    ui.chipLabel = el('span', '', platform ? 'XSX AI' : 'XSX AI');
     ui.chip.appendChild(ui.chipLabel);
 
     ui.panel = el('div', 'xsx-panel');
@@ -186,7 +182,7 @@
 
     ui.chooser = el('section', 'xsx-panel xsx-chooser');
     ui.chooser.hidden = true;
-    ui.chooser.setAttribute('aria-label', 'Platform seçimi');
+    ui.chooser.setAttribute('aria-label', 'XSX AI bilgisi');
     ui.chooserBody = el('div');
     ui.chooser.appendChild(ui.chooserBody);
 
@@ -263,7 +259,7 @@
     ui.chooserBody.textContent = '';
 
     var head = el('div', 'xsx-chooser-head');
-    head.appendChild(el('h3', '', 'Hangi teknoloji aletinden giriyorsun?'));
+    head.appendChild(el('h3', '', 'XSX AI’ye hoş geldin'));
     var close = el('button', 'xsx-close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Platform seçimini kapat');
@@ -329,7 +325,7 @@
       ? 'Uygulama tarayıcı içinde kurulacak. Devam etmeden önce cihazını hazırladığından emin ol.'
       : 'İndirme başlamadan önce ' + info(key).label + ' için kurulum adımlarını gözden geçir.';
     var body = stepsNode(key, intro);
-    modal('KURULUM ONAYI', 'Kuruluma hazır mısın?', body, [
+    modal('KURULUM ONAYI', 'Devam etmek istiyor musun?', body, [
       button('Vazgeç', false, closeModal),
       button('Evet, hazırım · Başlat', true, function () {
         var job = pending;
@@ -403,7 +399,7 @@
       return;
     }
     if (get(K_DOWNLOADED) === '1') {
-      ui.statusLabel.textContent = 'İndirildi · Kuruluma devam et';
+      ui.statusLabel.textContent = 'Hazır · Devam et';
       ui.status.hidden = false;
     } else {
       ui.status.hidden = true;

@@ -542,7 +542,7 @@
   }
 
   function downloadStatus() {
-    return 'XSX-AI-VR-3.1.0-Quest.zip indirildi · BASLAT-VR.html logosuyla açılır; 1.0, 3.1 ve VR sineması + Meta oyunları gelir';
+    return 'VR oturumu hazır · BASLAT-VR.html logosuyla açılır; 1.0 ve 3.1 kullanılabilir';
   }
 
   function makeDemoTexture() {

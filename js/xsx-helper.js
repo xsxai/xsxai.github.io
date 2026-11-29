@@ -1,10 +1,11 @@
-/* XSX AI Yardımcı — BYOK anahtar kurulumu ve güvenli komut yönlendirme.
+/* XSX AI Yardımcı — BYOK anahtar kurulumu, XSX KEY ve güvenli komut analizi.
    Paylaşılan anahtar, gerçek API anahtarı üretimi veya serbest eylem yoktur. */
 (function () {
   'use strict';
 
   var isGithub = /xsxai\.github\.io$/i.test(location.hostname);
   var STORAGE = 'xsx.settings.v1';
+  var VR_BLOCK = 'VR yalnızca Google/Qoder sitesinde açılır; bu arşivde sürüm dosyaları ve indirmeler bulunur.';
   var LINKS = {
     google: 'https://aistudio.google.com/apikey',
     openai: 'https://platform.openai.com/api-keys'
@@ -23,21 +24,7 @@
 
   function fold(text) { return String(text || '').toLocaleLowerCase('tr-TR'); }
   function $(id) { return document.getElementById(id); }
-
-  function platformNote() {
-    var box = $('dl-platform');
-    if (!box) return;
-    var ua = navigator.userAgent || '';
-    if (/Quest|OculusBrowser/i.test(ua)) {
-      box.textContent = 'Meta Quest algılandı. VR paketini buradan indirip BASLAT-VR.html ile açabilirsin; VR oturumu Google/Qoder sitesindeki VR sayfasında çalışır.';
-    } else if (/Windows/i.test(ua)) {
-      box.textContent = 'Bilgisayar algılandı. En kolay yol Windows kurulum EXE; dosyaları incelemek istersen Windows güvenli ZIP içindeki BASLAT.bat ile başlat.';
-    } else if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
-      box.textContent = 'Telefon algılandı. Bütün sürümler ZIP paketini indirip tarayıcıdan aç; ana ekrana ekleyerek PWA olarak kullanabilirsin. Windows EXE yalnızca bilgisayarda çalışır.';
-    } else {
-      box.textContent = 'Cihazın algılandı. Platforma özel paket: Windows için EXE/BAT, telefon için web ZIP (PWA), Quest için Google/Qoder sitesindeki VR sayfası.';
-    }
-  }
+  function setStatus(node, text) { if (node) node.textContent = text; }
 
   function readSettings() {
     try { return JSON.parse(localStorage.getItem(STORAGE) || '{}') || {}; }
@@ -108,6 +95,14 @@
       return { key: 'XSXAI-' + body, name: name, salt: salt };
     });
   }
+  function profileText() {
+    var s = readSettings();
+    return s.xsxKey ? s.xsxKey : 'Henüz XSX KEY oluşturulmadı';
+  }
+  function updateProfile() {
+    var node = $('xsx-helper-profile');
+    if (node) node.textContent = 'XSX KEY: ' + profileText();
+  }
   function saveXsxKey(raw) {
     return createXsxKey(raw).then(function (out) {
       if (out.error) return out.error;
@@ -118,7 +113,14 @@
       if (!writeSettings(s)) return 'Tarayıcı depolaması kapalı; XSX KEY kaydedilemedi.';
       var result = $('xsx-helper-xsx-result');
       if (result) { result.value = out.key; result.hidden = false; }
-      return 'XSX KEY oluşturuldu: ' + out.key + ' · Bu bir API anahtarı değildir; yalnızca bu cihazdaki profil adındır.';
+      var message = 'XSX KEY oluşturuldu: ' + out.key + ' · Bu bir API anahtarı değildir; yalnızca bu cihazdaki profil adındır.';
+      setStatus($('xsx-helper-status'), message);
+      setStatus($('xsx-settings-status'), message);
+      updateProfile();
+      showTab('settings');
+      var input = $('xsx-settings-input');
+      if (input) input.focus();
+      return message;
     });
   }
 
@@ -131,8 +133,8 @@
       '#xsx-helper[hidden]{display:none}',
       '#xsx-helper h3{margin:0 0 6px;font-size:17px}',
       '#xsx-helper p{margin:8px 0;color:#c9c9d2;font-size:12px}',
-      '#xsx-helper .xsx-tabs{display:flex;gap:8px;margin:10px 0}',
-      '#xsx-helper button.xsx-tab{flex:1;padding:8px;border:1px solid #ffffff26;border-radius:9px;background:#1a1d25;color:#fff;cursor:pointer}',
+      '#xsx-helper .xsx-tabs{display:flex;gap:6px;margin:10px 0}',
+      '#xsx-helper button.xsx-tab{flex:1;padding:7px 4px;border:1px solid #ffffff26;border-radius:9px;background:#1a1d25;color:#fff;font-size:11px;cursor:pointer}',
       '#xsx-helper button.xsx-tab[aria-selected=true]{background:#ffe600;color:#0a0a0a;border-color:#ffe600}',
       '#xsx-helper input,#xsx-helper textarea,#xsx-helper select{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid #ffffff26;border-radius:10px;background:#0b0d12;color:#fff;font:13px system-ui}',
       '#xsx-helper textarea{min-height:74px;resize:vertical}',
@@ -142,14 +144,26 @@
       '#xsx-helper .xsx-proposal{margin-top:8px;padding:10px;border:1px solid #22c55e55;border-radius:10px;background:#22c55e12;color:#d9ffe6}',
       '#xsx-helper .xsx-hint{margin:6px 0;color:#ffe600;font-size:11px}',
       '#xsx-helper .xsx-token{font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}',
-      '#xsx-helper .xsx-close{position:absolute;right:12px;top:10px;border:0;background:none;color:#aaa;font-size:20px;cursor:pointer}'
+      '#xsx-helper .xsx-profile{margin:8px 0;padding:9px 11px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff0a;color:#d9ffe6;font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}',
+      '#xsx-helper .xsx-close{position:absolute;right:12px;top:10px;border:0;background:none;color:#aaa;font-size:20px;cursor:pointer}',
+      '.xsx-platform-chip,.xsx-chooser,.xsx-status-btn{display:none!important}'
     ].join('\n');
     document.head.appendChild(el);
   }
 
+  function showTab(name) {
+    var box = $('xsx-helper');
+    if (!box) return;
+    box.querySelectorAll('.xsx-tab').forEach(function (tab) {
+      tab.setAttribute('aria-selected', String(tab.getAttribute('data-tab') === name));
+    });
+    box.querySelectorAll('[data-panel]').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-panel') !== name;
+    });
+  }
+
   function build() {
-    platformNote();
-    if ($('xsx-helper')) return;
+    if ($('xsx-helper')) { showTab('command'); return; }
     css();
     var fab = document.createElement('button');
     fab.id = 'xsx-helper-fab';
@@ -170,11 +184,13 @@
       '<div class="xsx-tabs">',
       '<button type="button" class="xsx-tab" data-tab="command" aria-selected="true">Talimat</button>',
       '<button type="button" class="xsx-tab" data-tab="key" aria-selected="false">Anahtar</button>',
+      '<button type="button" class="xsx-tab" data-tab="settings" aria-selected="false">Ayarlar</button>',
       '</div>',
       '<div data-panel="command">',
       '<textarea id="xsx-helper-input" placeholder="Örn: 3.1’i aç, indirmelere git, anahtar nasıl girilir?"></textarea>',
       '<button type="button" class="xsx-go" id="xsx-helper-analyze">Analiz et</button>',
       '<div class="xsx-proposal" id="xsx-helper-proposal" hidden></div>',
+      '<div class="xsx-status" id="xsx-helper-status" role="status">Hazır.</div>',
       '</div>',
       '<div data-panel="key" hidden>',
       '<p>BYOK: Google veya OpenAI anahtarını yalnızca sen girersin. XSXAI adına paylaşılan veya üretilen gerçek API anahtarı yoktur.</p>',
@@ -184,19 +200,25 @@
       '<input id="xsx-helper-xsx-result" class="xsx-token" type="text" readonly hidden aria-label="Oluşturulan XSX KEY" />',
       '<button type="button" class="xsx-go" id="xsx-helper-save">Anahtarı cihazıma kaydet</button>',
       '<p><a id="xsx-helper-create" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Kendi anahtarını resmî sitede oluştur →</a></p>',
+      '<div class="xsx-status" id="xsx-helper-key-status" role="status">Hazır.</div>',
       '</div>',
-      '<div class="xsx-status" id="xsx-helper-status" role="status">Hazır.</div>'
+      '<div data-panel="settings" hidden>',
+      '<p>XSX KEY profilin ve ücretsiz analiz alanı. Kendi Gemini/OpenAI anahtarın bağlıysa analiz onu kullanır; değilse Big Pickle adına ücretsiz yerel kural analizi çalışır. Gizli veya paylaşılan API anahtarı yoktur.</p>',
+      '<div class="xsx-profile" id="xsx-helper-profile">XSX KEY: ' + profileText() + '</div>',
+      '<textarea id="xsx-settings-input" placeholder="Talimatını yaz. Örn: 3.1 sayfasını aç"></textarea>',
+      '<button type="button" class="xsx-go" id="xsx-settings-analyze">Analiz et</button>',
+      '<div class="xsx-proposal" id="xsx-settings-proposal" hidden></div>',
+      '<div class="xsx-status" id="xsx-settings-status" role="status">Hazır.</div>',
+      '</div>'
     ].join('');
     document.body.appendChild(box);
 
     fab.addEventListener('click', function () { box.hidden = !box.hidden; });
     box.querySelector('.xsx-close').addEventListener('click', function () { box.hidden = true; });
     box.querySelectorAll('.xsx-tab').forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        box.querySelectorAll('.xsx-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
-        box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== tab.dataset.tab; });
-      });
+      tab.addEventListener('click', function () { showTab(tab.getAttribute('data-tab')); });
     });
+
     var provider = $('xsx-helper-provider');
     var create = $('xsx-helper-create');
     var keyInput = $('xsx-helper-key');
@@ -216,36 +238,84 @@
       }
       var existing = isXsx ? (readSettings().xsxKey || '') : '';
       if (xsxResult) { xsxResult.value = existing; xsxResult.hidden = !existing; }
+      updateProfile();
     }
     provider.addEventListener('change', updateProviderMode);
     updateProviderMode();
 
     saveButton.addEventListener('click', function () {
-      var status = $('xsx-helper-status');
+      var status = $('xsx-helper-key-status');
       if (provider.value === 'xsx') {
         saveXsxKey(keyInput.value).then(function (message) {
-          status.textContent = message;
+          setStatus(status, message);
           keyInput.value = '';
           updateProviderMode();
         }).catch(function (e) {
-          status.textContent = 'XSX KEY oluşturulamadı: ' + (e.message || 'bilinmiyor');
+          setStatus(status, 'XSX KEY oluşturulamadı: ' + (e.message || 'bilinmiyor'));
         });
         return;
       }
-      status.textContent = saveKey(provider.value, keyInput.value);
+      setStatus(status, saveKey(provider.value, keyInput.value));
       keyInput.value = '';
     });
-    $('xsx-helper-analyze').addEventListener('click', analyze);
+
+    $('xsx-helper-analyze').addEventListener('click', function () {
+      analyzeText(
+        $('xsx-helper-input').value,
+        $('xsx-helper-proposal'),
+        $('xsx-helper-status')
+      );
+    });
     $('xsx-helper-input').addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); analyze(); }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        $('xsx-helper-analyze').click();
+      }
+    });
+    $('xsx-settings-analyze').addEventListener('click', function () {
+      analyzeText(
+        $('xsx-settings-input').value,
+        $('xsx-settings-proposal'),
+        $('xsx-settings-status')
+      );
+    });
+    $('xsx-settings-input').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        $('xsx-settings-analyze').click();
+      }
     });
   }
 
-  function propose(label, action, target) {
-    var holder = $('xsx-helper-proposal');
-    var status = $('xsx-helper-status');
+  function applyAction(action, target, status) {
+    if (action === 'url') {
+      if (isGithub && /vr\.html/i.test(target)) {
+        setStatus(status, VR_BLOCK);
+        return;
+      }
+      location.href = target;
+    } else if (action === 'hash') {
+      location.hash = target;
+    } else if (action === 'key') {
+      showTab('key');
+      if (target === 'xsx') {
+        var select = $('xsx-helper-provider');
+        if (select) {
+          select.value = 'xsx';
+          select.dispatchEvent(new Event('change'));
+        }
+        setStatus(status, 'Profil adını yaz; XSX KEY bu cihazda üretilecek.');
+      } else {
+        setStatus(status, 'Kendi anahtarını resmî siteden alıp aşağıya yapıştır.');
+      }
+    }
+  }
+
+  function propose(label, action, target, holder, status, mode) {
+    holder = holder || $('xsx-helper-proposal');
+    status = status || $('xsx-helper-status');
     if (isGithub && action === 'url' && /vr\.html/i.test(target)) {
-      if (status) status.textContent = 'VR yalnızca Google/Qoder sitesinde açılır; bu arşivde sürüm dosyaları ve indirmeler bulunur.';
+      setStatus(status, VR_BLOCK);
       if (holder) holder.hidden = true;
       return;
     }
@@ -258,37 +328,14 @@
     apply.type = 'button';
     apply.className = 'xsx-go';
     apply.textContent = 'Onayla ve uygula';
+    apply.style.cssText = 'width:100%;margin-top:8px;padding:8px 10px;border:0;border-radius:9px;background:#ffe600;color:#0a0a0a;font-weight:800;cursor:pointer';
     apply.addEventListener('click', function () {
-      if (action === 'url') {
-        if (isGithub && /vr\.html/i.test(target)) {
-          status.textContent = 'VR yalnızca Google/Qoder sitesinde açılır; bu arşivde sürüm dosyaları ve indirmeler bulunur.';
-          return;
-        }
-        location.href = target;
-      } else if (action === 'hash') {
-        location.hash = target;
-      } else if (action === 'key') {
-        var panel = $('xsx-helper');
-        if (panel) {
-          panel.querySelectorAll('.xsx-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === 'key')); });
-          panel.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== 'key'; });
-        }
-        if (target === 'xsx') {
-          var select = $('xsx-helper-provider');
-          if (select) {
-            select.value = 'xsx';
-            select.dispatchEvent(new Event('change'));
-          }
-          status.textContent = 'Profil adını yaz; XSX KEY bu cihazda üretilecek.';
-        } else {
-          status.textContent = 'Kendi anahtarını resmî siteden alıp aşağıya yapıştır.';
-        }
-      }
+      applyAction(action, target, status);
       holder.hidden = true;
     });
     holder.appendChild(text);
     holder.appendChild(apply);
-    status.textContent = 'Analiz tamamlandı. Uygulamak için öneriyi onayla.';
+    setStatus(status, (mode ? mode + ' · ' : '') + 'Analiz tamamlandı. Uygulamak için öneriyi onayla.');
   }
 
   var SYSTEM = [
@@ -300,6 +347,10 @@
     'Başka dosya, komut, gerçek anahtar üretimi veya izin dışı eylem önerme. Emin değilsen action="none" de.'
   ].join(' ');
 
+  function aiReady() {
+    if (window.XSXS && XSXS.generate && XSXS.hasKey && XSXS.hasKey()) return true;
+    return !!(window.XSX && XSX.ai && XSX.ai.isReady && XSX.ai.isReady() && XSX.ai.complete);
+  }
   function withAI(raw) {
     if (window.XSXS && XSXS.generate && XSXS.hasKey && XSXS.hasKey()) {
       return XSXS.generate({
@@ -318,16 +369,14 @@
         temperature: 0
       });
     }
-    return Promise.reject(new Error('Kendi anahtarın girilmedi; yerel analiz kullanılıyor.'));
+    return Promise.reject(new Error('Kendi anahtarın girilmedi; ücretsiz yerel analiz kullanılıyor.'));
   }
-
   function parseAI(text) {
     var match = String(text || '').match(/\{[\s\S]*?\}/);
     if (!match) return null;
     try { return JSON.parse(match[0]); }
     catch (e) { return null; }
   }
-
   function allowed(decision) {
     if (!decision || !decision.action) return null;
     if (decision.action === 'key') {
@@ -353,55 +402,71 @@
     return null;
   }
 
-  function analyze() {
-    var raw = $('xsx-helper-input') ? $('xsx-helper-input').value : '';
-    var q = fold(raw);
-    if (!q.trim()) { $('xsx-helper-status').textContent = 'Önce bir talimat yaz.'; return; }
-
-    var status = $('xsx-helper-status');
-    status.textContent = 'Kendi anahtarınla analiz ediliyor…';
-    withAI(raw).then(function (text) {
-      var choice = allowed(parseAI(text));
-      if (!choice) { localAnalyze(q); return; }
-      propose(choice.label, choice.action, choice.target);
-    }).catch(function () { localAnalyze(q); });
-  }
-
-  function localAnalyze(q) {
+  function localAnalyze(q, holder, status) {
+    var mode = 'Ücretsiz yerel analiz';
     if (/xsx\s*key|xsx anahtar|kendi key|ücretsiz key/i.test(q)) {
-      propose('XSX KEY oluştur', 'key', 'xsx');
+      propose('XSX KEY oluştur', 'key', 'xsx', holder, status, mode);
       return;
     }
     if (/anahtar|key|api|gemini|openai/i.test(q)) {
-      propose('Anahtar kurulum panelini aç', 'key', '');
+      propose('Anahtar kurulum panelini aç', 'key', '', holder, status, mode);
       return;
     }
     if (/indir|download|zip|exe|dosya/i.test(q)) {
-      propose('İndirme merkezine git', 'hash', '#indirmeler');
+      propose('İndirme merkezine git', 'hash', '#indirmeler', holder, status, mode);
       return;
     }
     if (/vr|quest|sinema|webxr/i.test(q)) {
-      propose('VR sayfasını aç', 'url', 'vr.html');
+      propose('VR sayfasını aç', 'url', 'vr.html', holder, status, mode);
       return;
     }
     if (/sürüm|surum|liste/i.test(q)) {
-      propose('Sürümler listesini aç', 'url', 'surumler.html');
+      propose('Sürümler listesini aç', 'url', 'surumler.html', holder, status, mode);
       return;
     }
     if (/ana sayfa|anasayfa|site/i.test(q)) {
-      propose('Ana sayfayı aç', 'url', 'index.html');
+      propose('Ana sayfayı aç', 'url', 'index.html', holder, status, mode);
       return;
     }
     for (var i = 0; i < VERSIONS.length; i++) {
       for (var j = 0; j < VERSIONS[i].keys.length; j++) {
         if (q.indexOf(VERSIONS[i].keys[j]) !== -1) {
-          propose(VERSIONS[i].label + ' sayfasını aç', 'url', VERSIONS[i].url);
+          propose(VERSIONS[i].label + ' sayfasını aç', 'url', VERSIONS[i].url, holder, status, mode);
           return;
         }
       }
     }
-    $('xsx-helper-status').textContent = 'Talimatı güvenli bir işleme eşleştiremedim. Örnek: “3.1’i aç”, “indirmelere git”, “anahtar nasıl girilir?”';
+    setStatus(status, 'Talimatı güvenli bir işleme eşleştiremedim. Örnek: “3.1’i aç”, “indirmelere git”, “anahtar nasıl girilir?”');
   }
+
+  function analyzeText(raw, holder, status) {
+    var q = fold(raw);
+    if (!q.trim()) { setStatus(status, 'Önce bir talimat yaz.'); return; }
+    var mode = aiReady() ? 'Kendi anahtarınla analiz' : 'Ücretsiz yerel analiz';
+    setStatus(status, mode + ' yapılıyor…');
+    withAI(raw).then(function (text) {
+      var choice = allowed(parseAI(text));
+      if (!choice) { localAnalyze(q, holder, status); return; }
+      propose(choice.label, choice.action, choice.target, holder, status, mode);
+    }).catch(function () { localAnalyze(q, holder, status); });
+  }
+
+  window.XSXHelper = {
+    analyze: function (raw, holder, status) { analyzeText(raw, holder, status); },
+    xsxKey: function () { return readSettings().xsxKey || ''; },
+    saveXsxKey: saveXsxKey,
+    openSettings: function (text) {
+      if (!$('xsx-helper-fab')) build();
+      var box = $('xsx-helper');
+      if (box) box.hidden = false;
+      showTab('settings');
+      var input = $('xsx-settings-input');
+      if (input) {
+        if (text) input.value = text;
+        input.focus();
+      }
+    }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();

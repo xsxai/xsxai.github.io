@@ -86,17 +86,6 @@
       if (dl.zip.size) zip.appendChild(el('small', null, dl.zip.size));
       box.appendChild(zip);
     }
-    var hasVR = Array.isArray(release.tags) && release.tags.some(function (tag) {
-      return String(tag).toLowerCase() === 'vr';
-    });
-    if (hasVR) {
-      var vr = el('button', 'rel-btn rel-btn-vr', 'VR İNDİR · Meta Quest 3');
-      vr.type = 'button';
-      vr.setAttribute('data-vr-download', '');
-      vr.setAttribute('data-vr-from', 'surumler-list');
-      vr.appendChild(el('small', null, '1.0 + 3.1 + VR sineması'));
-      box.appendChild(vr);
-    }
     if (!compact && (!dl || (!dl.windows && !dl.zip))) {
       var web = release.run ? ' Web sürümü yukarıdaki düğmeyle tarayıcıda çalışır.' : '';
       var note = release.status === 'archived'

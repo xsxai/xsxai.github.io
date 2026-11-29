@@ -26,8 +26,8 @@
       <div class="vr-header-actions">
         <button type="button" class="vr-fab vr-fab-ghost vr-mode is-active" id="vr-mode-cinema" aria-pressed="true">Sinema</button>
         <button type="button" class="vr-fab vr-fab-ghost vr-mode" id="vr-mode-game" aria-pressed="false">Meta oyunları</button>
-        <button type="button" class="vr-fab vr-fab-ghost" id="vr-download-v10" data-vr-download data-vr-from="quest-v10">VR 1.0 İNDİR</button>
-        <button type="button" class="vr-fab vr-fab-ghost" id="vr-download-v31" data-vr-download data-vr-from="quest-v31">VR 3.1 NOVA İNDİR</button>
+        
+        
         <button type="button" class="vr-fab vr-fab-ghost" id="vr-admin-open" hidden>Yönetici</button>
         <button type="button" class="vr-fab vr-fab-ghost" id="vr-nova-open" aria-label="Nova ile konuş">Nova</button>
         <button type="button" class="vr-fab" id="vr-nobody" aria-label="Sinemaya gir">Sinemaya gir</button>
@@ -125,27 +125,7 @@
       <ul id="vr-admin-routes" class="vr-admin-routes"></ul>
     </aside>
 
-    <section class="vr-download-help" id="vr-download-help" hidden aria-label="Quest VR paketi kurulumu">
-      <div class="vr-admin-head">
-        <span class="vr-dot"></span>
-        <strong>Quest paketi indirildi</strong>
-        <button type="button" class="vr-x" id="vr-download-help-close" aria-label="Kurulum panelini kapat">×</button>
-      </div>
-      <p class="vr-admin-note">ZIP’i Quest 3’te açıp <b>BASLAT-VR.html</b> dosyasını Quest Browser ile çalıştır. XSX AI VR logosu yüklenir; yalnızca <b>1.0</b> ve <b>3.1</b> seçeneklerinin olduğu sürüm ekranı açılır ve indirme bağlantıları gizlenir.</p>
-      <ol class="vr-download-steps">
-        <li>Quest dosyalarında <b>İndirilenler</b> → ZIP’i ayıkla.</li>
-        <li>Çıkan klasörde <b>BASLAT-VR.html</b> → Quest Browser ile aç.</li>
-        <li>Sürüm ekranında <b>1.0</b>, <b>3.1</b> veya <b>VR sinemasına gir</b> seç.</li>
-        <li>Sinemada <b>Sinema</b> / <b>Meta oyunları</b> düğmeleriyle tek uygulamada geçiş yap.</li>
-        <li>İstersen menüden <b>Ana ekrana ekle</b> ile PWA olarak kur.</li>
-      </ol>
-      <p class="vr-download-note">ZIP’i açıp <b>BASLAT-VR.html</b> dosyasını çalıştırınca 3D önizleme doğrudan açılır; <b>VR’a gir</b> düğmesi WebXR oturumunu başlatır. WebXR için HTTPS gerekir; komut modu yalnızca bu pakette açıktır.</p>
-      <div class="vr-actions">
-        <a class="vr-btn" id="vr-download-link" href="indir/XSX-AI-VR-3.1.0-Quest.zip" download>XSX-AI-VR-3.1.0-Quest.zip</a>
-        <a class="vr-btn vr-btn-ghost" href="vr.html?from=quest&admin=1&autoplay=1">Paketi direkt aç</a>
-        <button type="button" class="vr-btn vr-btn-ghost" id="vr-download-help-close-2">Kapat</button>
-      </div>
-    </section>
+    
 
     <footer class="vr-foot">
       <p id="vr-status">VR hazır değil · WebXR destekli tarayıcı gerekir</p>
@@ -162,7 +142,7 @@
   <script src="js/onboarding.js?v=3.1.0-15"></script>
   <script src="js/install-state.js"></script>
 <script src="js/lzma.js"></script>
-<script src="js/download-lzma.js?v=3.1.0-37" defer></script>
-<script src="js/xsx-helper.js?v=3.1.0-37" defer></script>
+<script src="js/download-lzma.js?v=3.1.0-38" defer></script>
+<script src="js/xsx-helper.js?v=3.1.0-38" defer></script>
 </body>
 </html>

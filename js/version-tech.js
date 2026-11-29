@@ -2,7 +2,6 @@
 /* Sürüm kartlarına basınca o sürümün kullandığı teknolojileri gösterir. */
 (function () {
   var ALL_ZIP = 'indir/XSX-AI-Tum-Surumler-Web.zip';
-  var VR_ZIP = 'indir/XSX-AI-VR-3.1.0-Quest.zip';
 
   var versions = {
     '1-0': {
@@ -148,7 +147,7 @@
         'APK veya native sideload yoktur; ZIP içindeki BASLAT-VR.html ile açılır.'
       ],
       open: 'vr.html',
-      zip: VR_ZIP
+      zip: ''
     }
   };
 
