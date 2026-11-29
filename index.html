@@ -213,19 +213,5 @@
   <script src="js/lzma.js"></script>
   <script src="js/download-lzma.js" defer></script>
   <script src="js/xsx-helper.js" defer></script>
-  <script>
-    (function () {
-      var box = document.getElementById('dl-platform');
-      if (!box) return;
-      var ua = navigator.userAgent || '';
-      var isWindows = /Windows/i.test(ua);
-      var isQuest = /Quest|OculusBrowser/i.test(ua);
-      var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-      if (isQuest) box.textContent = 'Meta Quest algılandı. VR oturumu Google/Qoder sitesindeki VR sayfasından açılır; bu arşivde yalnızca sürüm dosyaları ve indirmeler bulunur.';
-      else if (isWindows) box.textContent = 'Bilgisayar algılandı. En kolay yol Windows kurulum EXE; dosyaları incelemek istersen Windows güvenli ZIP içindeki BASLAT.bat ile başlat.';
-      else if (isMobile) box.textContent = 'Telefon algılandı. Bütün sürümler ZIP paketini indirip tarayıcıdan aç; ana ekrana ekleyerek PWA olarak kullanabilirsin. Windows EXE yalnızca bilgisayarda çalışır.';
-      else box.textContent = 'Cihazın algılandı. Platforma özel paket: Windows için EXE/BAT, telefon için web ZIP (PWA), Quest için Google/Qoder sitesindeki VR sayfası.';
-    })();
-  </script>
 </body>
 </html>

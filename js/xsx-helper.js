@@ -24,6 +24,21 @@
   function fold(text) { return String(text || '').toLocaleLowerCase('tr-TR'); }
   function $(id) { return document.getElementById(id); }
 
+  function platformNote() {
+    var box = $('dl-platform');
+    if (!box) return;
+    var ua = navigator.userAgent || '';
+    if (/Quest|OculusBrowser/i.test(ua)) {
+      box.textContent = 'Meta Quest algılandı. VR oturumu Google/Qoder sitesindeki VR sayfasından açılır; bu arşivde yalnızca sürüm dosyaları ve indirmeler bulunur.';
+    } else if (/Windows/i.test(ua)) {
+      box.textContent = 'Bilgisayar algılandı. En kolay yol Windows kurulum EXE; dosyaları incelemek istersen Windows güvenli ZIP içindeki BASLAT.bat ile başlat.';
+    } else if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
+      box.textContent = 'Telefon algılandı. Bütün sürümler ZIP paketini indirip tarayıcıdan aç; ana ekrana ekleyerek PWA olarak kullanabilirsin. Windows EXE yalnızca bilgisayarda çalışır.';
+    } else {
+      box.textContent = 'Cihazın algılandı. Platforma özel paket: Windows için EXE/BAT, telefon için web ZIP (PWA), Quest için Google/Qoder sitesindeki VR sayfası.';
+    }
+  }
+
   function readSettings() {
     try { return JSON.parse(localStorage.getItem(STORAGE) || '{}') || {}; }
     catch (e) { return {}; }
@@ -78,6 +93,7 @@
   }
 
   function build() {
+    platformNote();
     if ($('xsx-helper')) return;
     css();
     var fab = document.createElement('button');
