@@ -4,7 +4,9 @@ XSX AI, Gemini ve OpenAI’yi tek tarayıcı uygulamasında birleştiren bir yap
 
 ## Sürümler ve indirmeler
 
-1.0, 2.0, 2.1, 2.2, 2.3, 2.4, 3.0 Nova ve 3.1 Nova tek tek açılır. İndirme merkezinde bütün sürümler Web ZIP’i, Windows güvenli ZIP ve Windows EXE bulunur. Dosyalar tek bir LZMA paketinden tarayıcıda geri kurulur ve SHA-256 ile doğrulanır.
+1.0, 2.0, 2.1, 2.2, 2.3, 2.4, 3.0 Nova ve 3.1 Nova tek tek açılır. İndirme merkezinde bütün sürümler Web ZIP’i, Windows güvenli ZIP ve Windows EXE bulunur. Dosyalar tek bir LZMA paketinden tarayıcıda geri kurulur ve SHA-256 ile doğrulanır. İndirme merkezi cihazı algılar: Windows için EXE/BAT, telefon için web ZIP (PWA), Quest için Google/Qoder sitesindeki VR sayfası yönlendirilir.
+
+Her sayfada **XSX AI Yardımcı** paneli vardır. Kendi Gemini/OpenAI anahtarını resmî sağlayıcı sitesinden oluşturup cihazına kaydedebilirsin; talimatların AI ile analiz edilir ve yalnızca izinli işlemler için onay ister. Paylaşılan "XSXAI KEY", üretilmiş gerçek API anahtarı veya kotayı aşan mekanizma yoktur.
 
 Bu GitHub Pages kopyası yalnızca sürümleri gösterir. Giriş sayfası ve `surumler.html`, tek sürüm bağlantılarını ve geliştirici notunu içerir; Google/Qoder üzerindeki tam site olduğu gibi bırakılmıştır. Tek sürüm sayfaları `surum/1-0.html` … `surum/3-1.html` içindedir. VR bu kopyada listelenmez; VR bölümü Google/Qoder sitesinde korunur.
 
