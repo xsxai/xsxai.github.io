@@ -97,6 +97,36 @@
   function refreshXsxAnalysis() {
     var key = window.XSXHelper && XSXHelper.xsxKey ? XSXHelper.xsxKey() : '';
     if (refs.xsxProfileKey) refs.xsxProfileKey.textContent = key || 'Henüz oluşturulmadı';
+    if (refs.xsxKeyStatus) {
+      refs.xsxKeyStatus.textContent = key
+        ? 'XSX KEY bağlı · yerel analiz bu profille çalışıyor.'
+        : 'Anahtar oluşturulmadan da ücretsiz yerel analiz çalışır.';
+    }
+  }
+
+  function createXsxKeyFromSettings() {
+    var name = refs.xsxKeyName ? refs.xsxKeyName.value : '';
+    if (!window.XSXHelper || !XSXHelper.saveXsxKey) {
+      if (refs.xsxKeyStatus) refs.xsxKeyStatus.textContent = 'Yardımcı paneli bu sayfada yüklü değil.';
+      return;
+    }
+    if (refs.xsxKeyStatus) refs.xsxKeyStatus.textContent = 'XSX KEY bu cihazda oluşturuluyor…';
+    XSXHelper.saveXsxKey(name).then(function (message) {
+      if (refs.xsxKeyStatus) refs.xsxKeyStatus.textContent = message;
+      if (refs.xsxKeyName) refs.xsxKeyName.value = '';
+      refreshXsxAnalysis();
+    }).catch(function (e) {
+      if (refs.xsxKeyStatus) refs.xsxKeyStatus.textContent = 'XSX KEY oluşturulamadı: ' + (e.message || 'bilinmiyor');
+    });
+  }
+
+  function copyXsxKeyFromSettings() {
+    if (!window.XSXHelper || !XSXHelper.copyXsxKey) return;
+    XSXHelper.copyXsxKey().then(function (ok) {
+      if (refs.xsxKeyStatus) {
+        refs.xsxKeyStatus.textContent = ok ? 'XSX KEY panoya kopyalandı.' : 'Kopyalanamadı; XSX KEY profil satırından okuyabilirsin.';
+      }
+    });
   }
 
   function runXsxAnalysis() {
@@ -829,6 +859,14 @@
             '<div class="settings-card-body">' +
               '<div class="settings-row"><div><strong>XSX KEY profili</strong><span data-role="xsx-profile-key">Henüz oluşturulmadı</span></div>' +
                 '<button type="button" class="btn btn-ghost btn-sm" data-role="open-xsx-analysis">' + XSX.icon('sparkles') + '<span>Paneli aç</span></button></div>' +
+              '<div class="field"><label class="label" for="set-xsx-key-name">Profil adı</label>' +
+                '<input class="input" id="set-xsx-key-name" data-role="xsx-key-name" type="text" maxlength="80" autocomplete="off" placeholder="Örn. Ahmet" />' +
+                '<span class="hint">XSX KEY bu cihazda üretilir; gerçek API anahtarı değildir. Oluşturunca yerel analiz bu profille çalışır.</span></div>' +
+              '<div class="api-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-role="xsx-key-create">' + XSX.icon('key') + '<span>XSX KEY oluştur</span></button>' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-role="xsx-key-copy">Kopyala</button>' +
+              '</div>' +
+              '<div class="api-state" data-role="xsx-key-status">Anahtar oluşturulmadan da ücretsiz yerel analiz çalışır.</div>' +
               '<div class="field"><label class="label" for="set-analysis-input">Talimat</label>' +
                 '<textarea class="input" id="set-analysis-input" data-role="xsx-analysis-input" rows="3" maxlength="1200" placeholder="Örn: 3.1 sayfasını aç"></textarea>' +
                 '<span class="hint">Kendi Gemini/OpenAI anahtarın bağlıysa analiz onu kullanır; anahtar yoksa Big Pickle adına ücretsiz yerel kural analizi çalışır.</span></div>' +
@@ -1027,6 +1065,8 @@
     refs.testBtn = el.querySelector('[data-role="verify-api"]');
     refs.testResult = el.querySelector('[data-role="test-result"]');
     refs.xsxProfileKey = el.querySelector('[data-role="xsx-profile-key"]');
+    refs.xsxKeyName = el.querySelector('[data-role="xsx-key-name"]');
+    refs.xsxKeyStatus = el.querySelector('[data-role="xsx-key-status"]');
     refs.xsxAnalysisInput = el.querySelector('[data-role="xsx-analysis-input"]');
     refs.xsxAnalysisStatus = el.querySelector('[data-role="xsx-analysis-status"]');
     refs.xsxAnalysisProposal = el.querySelector('[data-role="xsx-analysis-proposal"]');
@@ -1259,6 +1299,11 @@
     }
     var xsxPanelBtn = el.querySelector('[data-role="open-xsx-analysis"]');
     if (xsxPanelBtn) xsxPanelBtn.addEventListener('click', openXsxAnalysis);
+    var xsxKeyCreateBtn = el.querySelector('[data-role="xsx-key-create"]');
+    if (xsxKeyCreateBtn) xsxKeyCreateBtn.addEventListener('click', createXsxKeyFromSettings);
+    var xsxKeyCopyBtn = el.querySelector('[data-role="xsx-key-copy"]');
+    if (xsxKeyCopyBtn) xsxKeyCopyBtn.addEventListener('click', copyXsxKeyFromSettings);
+    document.addEventListener('xsx-key-change', refreshXsxAnalysis);
 
     el.querySelector('[data-role="clear-key"]').addEventListener('click', function () {
       var info = XSX.ai.providerInfo();

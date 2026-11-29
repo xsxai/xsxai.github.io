@@ -99,10 +99,18 @@
     var s = readSettings();
     return s.xsxKey ? s.xsxKey : 'Henüz XSX KEY oluşturulmadı';
   }
-  function updateProfile() {
-    var node = $('xsx-helper-profile');
-    if (node) node.textContent = 'XSX KEY: ' + profileText();
+  function profileMode() {
+    var s = readSettings();
+    return s.xsxKey ? 'XSX KEY ' + s.xsxKey.slice(-4) + ' · ücretsiz yerel analiz' : 'Ücretsiz yerel analiz';
   }
+  function syncProfileNodes() {
+    var text = profileText();
+    var nodes = document.querySelectorAll('[data-role="xsx-profile-key"]');
+    Array.prototype.forEach.call(nodes, function (node) { node.textContent = text; });
+    var node = $('xsx-helper-profile');
+    if (node) node.textContent = 'XSX KEY: ' + text;
+  }
+  function updateProfile() { syncProfileNodes(); }
   function saveXsxKey(raw) {
     return createXsxKey(raw).then(function (out) {
       if (out.error) return out.error;
@@ -116,7 +124,8 @@
       var message = 'XSX KEY oluşturuldu: ' + out.key + ' · Bu bir API anahtarı değildir; yalnızca bu cihazdaki profil adındır.';
       setStatus($('xsx-helper-status'), message);
       setStatus($('xsx-settings-status'), message);
-      updateProfile();
+      syncProfileNodes();
+      document.dispatchEvent(new CustomEvent('xsx-key-change', { detail: { key: out.key } }));
       showTab('settings');
       var input = $('xsx-settings-input');
       if (input) input.focus();
@@ -203,7 +212,7 @@
       '<div class="xsx-status" id="xsx-helper-key-status" role="status">Hazır.</div>',
       '</div>',
       '<div data-panel="settings" hidden>',
-      '<p>XSX KEY profilin ve ücretsiz analiz alanı. Kendi Gemini/OpenAI anahtarın bağlıysa analiz onu kullanır; değilse Big Pickle adına ücretsiz yerel kural analizi çalışır. Gizli veya paylaşılan API anahtarı yoktur.</p>',
+      '<p>XSX KEY profilin ve ücretsiz analiz alanı. Anahtarı oluşturduğunda analiz bu profille çalışır; kendi Gemini/OpenAI anahtarın bağlıysa gerçek model onu kullanır. Gizli veya paylaşılan API anahtarı yoktur.</p>',
       '<div class="xsx-profile" id="xsx-helper-profile">XSX KEY: ' + profileText() + '</div>',
       '<textarea id="xsx-settings-input" placeholder="Talimatını yaz. Örn: 3.1 sayfasını aç"></textarea>',
       '<button type="button" class="xsx-go" id="xsx-settings-analyze">Analiz et</button>',
@@ -402,8 +411,8 @@
     return null;
   }
 
-  function localAnalyze(q, holder, status) {
-    var mode = 'Ücretsiz yerel analiz';
+  function localAnalyze(q, holder, status, mode) {
+    mode = mode || profileMode();
     if (/xsx\s*key|xsx anahtar|kendi key|ücretsiz key/i.test(q)) {
       propose('XSX KEY oluştur', 'key', 'xsx', holder, status, mode);
       return;
@@ -442,18 +451,24 @@
   function analyzeText(raw, holder, status) {
     var q = fold(raw);
     if (!q.trim()) { setStatus(status, 'Önce bir talimat yaz.'); return; }
-    var mode = aiReady() ? 'Kendi anahtarınla analiz' : 'Ücretsiz yerel analiz';
+    var mode = aiReady() ? 'Kendi anahtarınla analiz' : profileMode();
     setStatus(status, mode + ' yapılıyor…');
     withAI(raw).then(function (text) {
       var choice = allowed(parseAI(text));
-      if (!choice) { localAnalyze(q, holder, status); return; }
+      if (!choice) { localAnalyze(q, holder, status, mode); return; }
       propose(choice.label, choice.action, choice.target, holder, status, mode);
-    }).catch(function () { localAnalyze(q, holder, status); });
+    }).catch(function () { localAnalyze(q, holder, status, mode); });
   }
 
   window.XSXHelper = {
     analyze: function (raw, holder, status) { analyzeText(raw, holder, status); },
     xsxKey: function () { return readSettings().xsxKey || ''; },
+    xsxKeyMode: profileMode,
+    copyXsxKey: function () {
+      var key = readSettings().xsxKey || '';
+      if (!key || !navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve(false);
+      return navigator.clipboard.writeText(key).then(function () { return true; }).catch(function () { return false; });
+    },
     saveXsxKey: saveXsxKey,
     openSettings: function (text) {
       if (!$('xsx-helper-fab')) build();
