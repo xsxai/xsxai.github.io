@@ -1,0 +1,123 @@
+/* XSX AI 1.0.0 — yeşil fosfor terminal */
+body.v10 {
+  background: #010601;
+  color: #3dff6e;
+  font-family: "Cascadia Mono", Consolas, "Lucida Console", ui-monospace, monospace;
+  font-size: 17px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.crt {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px calc(16px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at center, #062b0d 0%, #021204 62%, #000 100%);
+  text-shadow: 0 0 6px rgba(61, 255, 110, .65);
+  animation: v10-flicker 6s infinite steps(1);
+}
+.crt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .32) 0 1px, transparent 1px 3px);
+  z-index: 2;
+}
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, .9);
+  z-index: 2;
+}
+@keyframes v10-flicker { 0%, 100% { opacity: 1; } 47% { opacity: .96; } 48% { opacity: 1; } 83% { opacity: .97; } }
+
+.t-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(61, 255, 110, .5);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.t-dim { opacity: .6; }
+.t-back { color: #b6ffc8; text-decoration: none; }
+.t-back:hover, .t-back:focus-visible { background: #3dff6e; color: #021204; text-shadow: none; outline: none; }
+
+.t-out {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  scrollbar-width: thin;
+  scrollbar-color: #1d7a35 transparent;
+}
+.t-row { min-height: 1.45em; }
+.t-row.t-you { color: #d8ffe2; }
+.t-row.t-sys { opacity: .72; }
+.t-row.t-err { color: #ffb347; text-shadow: 0 0 6px rgba(255, 179, 71, .6); }
+.t-row.t-meta { opacity: .45; font-size: 13px; }
+.t-busy::after { content: "█"; animation: v10-blink 1s steps(1) infinite; margin-left: 4px; }
+@keyframes v10-blink { 50% { opacity: 0; } }
+
+.t-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(61, 255, 110, .5);
+}
+.t-prompt { flex-shrink: 0; font-weight: 700; }
+.t-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #d8ffe2;
+  caret-color: #3dff6e;
+  text-shadow: inherit;
+  text-transform: uppercase;
+  font-size: 17px;
+  padding: 6px 0;
+}
+.t-input:disabled { opacity: .45; }
+.t-noscript { position: fixed; inset: auto 0 0; margin: 0; padding: 12px; background: #3dff6e; color: #000; text-align: center; }
+
+.version-access { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; font-size: 12px; letter-spacing: .04em; }
+.version-access a { color: #b6ffc8; }
+.t-ai {
+  border: 1px solid rgba(61, 255, 110, .55);
+  background: rgba(61, 255, 110, .08);
+  color: #b6ffc8;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .05em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-shadow: inherit;
+}
+.t-ai:hover, .t-ai:focus-visible { background: #3dff6e; color: #021204; text-shadow: none; outline: none; }
+
+.t-source { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 18px; background: rgba(0, 8, 2, .92); }
+.t-source-box { width: min(1080px, 100%); max-height: 86vh; display: flex; flex-direction: column; border: 1px solid #3dff6e; border-radius: 10px; background: #010601; box-shadow: 0 0 60px rgba(61,255,110,.18); overflow: hidden; }
+.t-source-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px dashed rgba(61,255,110,.5); font-size: 14px; }
+.t-source-close { border: 0; background: transparent; color: #b6ffc8; font: inherit; cursor: pointer; }
+.t-source-close:hover { background: #3dff6e; color: #021204; }
+.t-source-pre { margin: 0; padding: 14px; overflow: auto; white-space: pre; font-size: 12px; line-height: 1.45; color: #d8ffe2; }
+
+@media (max-width: 640px) {
+  body.v10 { font-size: 14.5px; }
+  .crt { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .t-top { font-size: 12px; }
+  .t-dim { display: none; }
+  .t-input { font-size: 16px; }
+}

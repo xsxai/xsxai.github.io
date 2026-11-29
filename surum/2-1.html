@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1d3a" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="description" content="XSX AI 2.1.0 — kayıtlı sohbetler kenar çubuğu, baloncuklu Gemini sohbeti." />
+  <title>XSX AI 2.1.0 — Kenar Çubuklu Sohbet</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png" />
+  <link rel="stylesheet" href="../css/surum/ortak.css?v=3.1.0-4" />
+  <link rel="stylesheet" href="../css/surum/v21.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="../css/onboarding.css?v=3.1.0-15" />
+</head>
+<body class="v21">
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Sohbetler">
+      <div class="side-brand">
+        <span class="logo" aria-hidden="true">X</span>
+        <div><strong>XSX AI</strong><small>sürüm 2.1.0</small></div>
+      </div>
+      <button class="side-new" id="new" type="button">+ Yeni sohbet</button>
+      <p class="side-label">Kayıtlı sohbetler</p>
+      <nav class="side-chats" id="chats"></nav>
+      <div class="side-foot">
+        <button type="button" id="keybtn" class="side-link">Gemini anahtarı</button>
+        <a class="side-link" href="../surumler.html#surum-2-1-0">← Sürümler</a>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main">
+      <header class="bar">
+        <button type="button" class="menu" id="menu" aria-label="Sohbetleri göster" aria-controls="side" aria-expanded="false"><span></span><span></span><span></span></button>
+        <h1 id="title">Yeni sohbet</h1>
+        <span class="pill" id="pill">Hazır</span>
+      </header>
+      <div class="thread" id="thread" role="log" aria-live="polite"></div>
+      <div class="version-access"><a class="vr-link" href="../vr.html?from=2-1">VR sineması</a><button type="button" id="mic" hidden aria-pressed="false">Konuş</button><span id="voice-status" role="status"></span><a href="../indir/XSX-AI-Tum-Surumler-Web.zip" download>Windows / telefon · ZIP indir</a></div>
+      <form class="composer" id="form">
+        <textarea id="msg" rows="1" maxlength="2000" placeholder="Bir mesaj yaz…" aria-label="Mesaj"></textarea>
+        <button type="submit" id="send">Gönder</button>
+      </form>
+    </main>
+  </div>
+
+  <div class="modal" id="keymodal" hidden role="dialog" aria-modal="true" aria-labelledby="key-title">
+    <form class="modal-card" id="keyform">
+      <h2 id="key-title">Gemini anahtarı</h2>
+      <p>XSX AI 2.1, Google AI Studio anahtarınla çalışır. Anahtar yalnızca bu tarayıcıda saklanır ve 2.4 uygulamasıyla ortaktır.</p>
+      <label for="keyinput">Anahtar (AIza… / AQ.…)</label>
+      <input id="keyinput" type="password" autocomplete="off" spellcheck="false" />
+      <p class="modal-err" id="keyerr" role="alert"></p>
+      <div class="modal-row">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Anahtar al →</a>
+        <button type="button" class="ghost" id="keycancel">Vazgeç</button>
+        <button type="submit" class="solid">Kaydet</button>
+      </div>
+    </form>
+  </div>
+  <script src="../js/surum/core.js?v=3.1.0-15"></script>
+  <script src="../js/surum/v21.js?v=3.1.0-15"></script>
+  <script src="../js/onboarding.js?v=3.1.0-15"></script>
+    <script src="../js/install-state.js"></script>
+<script src="../js/lzma.js"></script>
+<script src="../js/download-lzma.js" defer></script>
+</body>
+</html>

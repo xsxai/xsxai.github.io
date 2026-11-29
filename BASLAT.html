@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080d" />
+  <title>XSX AI — Hangi sürümle oynayacaksın?</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #08080d; color: #f4f4f7; font-family: system-ui, "Segoe UI", sans-serif; }
+    body { background: radial-gradient(circle at 15% 0%, rgba(255,45,85,.16), transparent 42%), radial-gradient(circle at 85% 100%, rgba(46,230,214,.1), transparent 40%), #08080d; }
+    .wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 40px 0 56px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .04em; color: #ff2d55; text-decoration: none; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #ff2d55; border-radius: 9px; background: rgba(255,45,85,.12); }
+    .badge { float: right; font-size: 11px; font-weight: 700; color: #9ffcf3; border: 1px solid rgba(46,230,214,.35); border-radius: 999px; padding: 6px 11px; background: rgba(46,230,214,.08); }
+    h1 { margin: 36px 0 8px; font-size: clamp(30px, 6vw, 52px); line-height: 1.05; letter-spacing: -.035em; }
+    h1 em { font-style: normal; color: #ff2d55; }
+    .lead { margin: 0 0 28px; max-width: 640px; color: #aeb3c0; font-size: 15px; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(188px, 1fr)); gap: 12px; }
+    .card { position: relative; display: block; min-height: 132px; padding: 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(17,18,26,.78); color: #f4f4f7; text-decoration: none; transition: border-color .15s, transform .15s, background .15s; }
+    .card:hover, .card:focus-visible { border-color: #ff2d55; background: rgba(255,45,85,.09); transform: translateY(-2px); outline: none; }
+    .card .ver { font-size: 12px; font-weight: 800; color: #ff6f87; letter-spacing: .08em; }
+    .card .name { display: block; margin: 8px 0 5px; font-size: 18px; font-weight: 700; }
+    .card .note { display: block; color: #9aa0ae; font-size: 12px; line-height: 1.45; }
+    .card .tag { position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 800; color: #05060a; background: #2ee6d6; border-radius: 999px; padding: 3px 7px; }
+    .vr-card { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-color: rgba(46,230,214,.35); background: rgba(46,230,214,.07); }
+    .vr-card:hover, .vr-card:focus-visible { border-color: #2ee6d6; background: rgba(46,230,214,.13); }
+    .vr-card span { display: block; }
+    .vr-card .name { margin: 4px 0 0; }
+    .foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.09); color: #7e8292; font-size: 12px; line-height: 1.6; }
+    .foot a { color: #cfd2dd; }
+    @media (max-width: 520px) { .wrap { padding-top: 28px; } .badge { float: none; display: inline-block; margin-left: 10px; } .vr-card { flex-direction: column; align-items: flex-start; } }
+  </style>
+  <link rel="stylesheet" href="css/onboarding.css?v=3.1.0-15" />
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">XS</span><span>XSX AI</span></a>
+    <span class="badge" id="mode-badge">Windows · telefon</span>
+
+    <h1>Hangi sürümle <em>oynayacaksın?</em></h1>
+    <p class="lead" id="lead">Paket hazır. Bir sürüm seç, tarayıcıda doğrudan açılsın. Anahtarın ve sohbetlerin bu cihazda kalır.</p>
+
+    <div class="grid" id="version-grid"></div>
+
+    <div class="foot" id="foot">
+      İpucu: Anahtarını bir kez girdiğinde bütün sürümler aynı anahtarı kullanır.
+      <a href="surumler.html">Sürüm notlarını gör</a> · <a href="index.html">Ana sayfa</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var params = new URLSearchParams(window.location.search);
+      var vrMode = params.get('mode') === 'vr' || /baslat-vr\.html/i.test(window.location.pathname || '');
+      var only = params.get('only') || document.body.getAttribute('data-only') || '';
+      var installed = params.get('installed') === '1';
+      try { installed = installed || localStorage.getItem('xsx.installed') === '1'; } catch (e) {}
+      function link(url) {
+        if (!installed) return url;
+        return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'installed=1';
+      }
+
+      var versions = [
+        { id: '1-0', v: '1.0.0', file: 'surum/1-0.html', name: 'Terminal', note: 'Yeşil ekran · hafıza yok · kısa yanıtlar', vr: true },
+        { id: '2-0', v: '2.0.0', file: 'surum/2-0.html', name: 'Klasik pencere', note: 'Retro masaüstü · 2 tur hafıza' },
+        { id: '2-1', v: '2.1.0', file: 'surum/2-1.html', name: 'Kenar çubuklu', note: 'Kayıtlı sohbetler · sesli okuma' },
+        { id: '2-2', v: '2.2.0', file: 'surum/2-2.html', name: 'Mod merkezi', note: '5 mod · sesle yazma · 10 mesaj' },
+        { id: '2-3', v: '2.3.0', file: 'surum/2-3.html', name: 'Çift panel', note: 'Görsel anlama · görsel çizme' },
+        { id: '2-4', v: '2.4.0', file: 'app.html', name: 'Tam uygulama', note: '3D robot · stüdyolar · Windows' },
+        { id: '3-0', v: '3.0.0', file: 'surum/3-0.html', name: 'Nova', note: '3D video · kod atölyesi · canlı ses' },
+        { id: '3-1', v: '3.1.0', file: 'surum/3-1.html', name: 'Nova 3.1', note: 'AI video · meme · konuşan karakter · VR', current: true, vr: true }
+      ];
+
+      var list = versions.filter(function (x) {
+        if (only && x.id !== only) return false;
+        if (vrMode) return x.vr;
+        return true;
+      });
+      var suffix = vrMode ? '?from=quest' : '';
+
+      var html = list.map(function (x) {
+        return '<a class="card" href="' + link(x.file + suffix) + '">' +
+          (x.current ? '<span class="tag">GÜNCEL</span>' : '') +
+          '<span class="ver">' + x.v + '</span>' +
+          '<strong class="name">' + x.name + '</strong>' +
+          '<span class="note">' + x.note + '</span>' +
+          '</a>';
+      }).join('');
+
+      if (vrMode) {
+        html += '<a class="card vr-card" href="' + link('vr.html?from=quest&admin=1&autoplay=1') + '">' +
+          '<span><span class="ver">META QUEST 3</span><strong class="name">VR deneyimine gir</strong><span class="note">Sinema + Meta oyunları tek uygulamada</span></span>' +
+          '<span class="tag">WEBXR</span></a>';
+      }
+
+      document.getElementById('version-grid').innerHTML = html;
+
+      if (vrMode) {
+        document.getElementById('mode-badge').textContent = 'Meta Quest 3 · VR';
+        document.getElementById('lead').textContent = 'Quest paketinde yalnızca VR ile uyumlu sürümler gösterilir: 1.0 ve 3.1. Biriyle oyna veya doğrudan VR deneyimine gir.';
+        document.getElementById('foot').innerHTML = 'Yönetici komutları yalnızca 1.0, 3.1 ve bu Quest paketinde çalışır. Cihaz yöneticiliği veya keyfi uygulama açma yok.<br><a href="index.html">Siteye dön</a>';
+      } else if (only) {
+        var picked = versions.filter(function (x) { return x.id === only; })[0];
+        document.getElementById('mode-badge').textContent = (picked ? picked.v : only) + ' paketi';
+        document.getElementById('lead').textContent = 'Bu ZIP yalnızca ' + (picked ? picked.v + ' · ' + picked.name : only) +
+          ' sürümünü içerir. Diğer sürümler için bütün sürümler paketini indir.';
+        document.getElementById('foot').innerHTML = '<a href="index.html">Ana sayfa</a> · <a href="surumler.html">Bütün sürümler</a>';
+      }
+      if (installed) {
+        document.getElementById('mode-badge').textContent += ' · kurulu';
+      }
+    })();
+  </script>
+  <script src="js/onboarding.js?v=3.1.0-15"></script>
+  <script src="js/install-state.js"></script>
+<script src="js/lzma.js"></script>
+<script src="js/download-lzma.js" defer></script>
+</body>
+</html>

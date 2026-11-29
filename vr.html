@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060a" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="description" content="XSX AI VR — Meta Quest 3 ve WebXR. AI video sineması, Nova sohbeti ve özgün Meta oyunları tek uygulamada." />
+  <title>XSX AI VR — Sinema + Meta oyunları</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/xsx-vr-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+  <link rel="stylesheet" href="css/vr.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="css/onboarding.css?v=3.1.0-15" />
+</head>
+<body class="vr-body">
+  <div class="vr-root">
+    <canvas id="vr-canvas" class="vr-canvas"></canvas>
+    <canvas id="vr-game-canvas" class="vr-canvas vr-game-canvas" hidden></canvas>
+    <header class="vr-top">
+      <a class="vr-back" href="index.html">← Siteye dön</a>
+      <div class="vr-title">
+        <img class="vr-logo" src="assets/icons/xsx-vr-logo.svg" alt="XSX AI VR logosu" width="34" height="34" />
+        <span class="vr-mark">XSX AI · NOVA VR</span>
+        <h1 id="vr-title">VR Sineması</h1>
+      </div>
+      <div class="vr-header-actions">
+        <button type="button" class="vr-fab vr-fab-ghost vr-mode is-active" id="vr-mode-cinema" aria-pressed="true">Sinema</button>
+        <button type="button" class="vr-fab vr-fab-ghost vr-mode" id="vr-mode-game" aria-pressed="false">Meta oyunları</button>
+        <button type="button" class="vr-fab vr-fab-ghost" id="vr-download-v10" data-vr-download data-vr-from="quest-v10">VR 1.0 İNDİR</button>
+        <button type="button" class="vr-fab vr-fab-ghost" id="vr-download-v31" data-vr-download data-vr-from="quest-v31">VR 3.1 NOVA İNDİR</button>
+        <button type="button" class="vr-fab vr-fab-ghost" id="vr-admin-open" hidden>Yönetici</button>
+        <button type="button" class="vr-fab vr-fab-ghost" id="vr-nova-open" aria-label="Nova ile konuş">Nova</button>
+        <button type="button" class="vr-fab" id="vr-nobody" aria-label="Sinemaya gir">Sinemaya gir</button>
+        <button type="button" class="vr-fab" id="game-vr-enter" aria-label="VR oyununa gir" hidden>VR oyununa gir</button>
+      </div>
+    </header>
+
+    <nav class="vr-versions" aria-label="VR uyumlu sürümler">
+      <a href="index.html">Site</a>
+      <a href="surum/1-0.html">1.0</a>
+      <a href="surum/3-1.html">3.1</a>
+      <button type="button" id="vr-games-open">Meta oyunları</button>
+    </nav>
+
+    <section class="vr-panel" id="vr-panel" hidden>
+      <div class="vr-panel-head">
+        <strong>Yerel kütüphane</strong>
+        <button type="button" class="vr-x" id="vr-close" aria-label="Panoyu kapat">×</button>
+      </div>
+      <p class="vr-panel-note">1.0’dan 3.1 Nova’ya kadar bütün sürümlerde üretilen videolar bu tarayıcının depolamasında toplanır. Video yoksa örnek sahneyle VR’a girebilirsin.</p>
+      <ul class="vr-gallery" id="vr-gallery"></ul>
+      <div class="vr-actions">
+        <button type="button" id="vr-play" class="vr-btn">Seçili videoyu aç</button>
+        <button type="button" id="vr-stop" class="vr-btn vr-btn-ghost">Sesi kes / durdur</button>
+      </div>
+    </section>
+
+    <section class="vr-game-panel" id="vr-game-panel" hidden>
+      <div class="vr-panel-head">
+        <strong>Meta oyunları · özgün dünya</strong>
+        <button type="button" class="vr-x" id="game-close" aria-label="Oyun panelini kapat">×</button>
+      </div>
+      <p class="vr-panel-note">Tek Nova VR uygulamasında sinema ile birlikte gelen anahtarsız WebXR oyunu. VR’a girdiğinde ellerin görünür; enerji tabancasını odanın sağındaki standtan alıp belindeki kılıfta taşırsın. Ev içinde blokları kır, zombilerle kapış. Birebir Minecraft kopyası değil, özgün Three.js kodudur.</p>
+      <div class="vr-game-hud">
+        <span>Canlılık <b id="game-health">100</b></span>
+        <span>Skor <b id="game-score">0</b></span>
+        <span>Silah <b id="game-weapon">YUMRUK</b></span>
+      </div>
+      <div class="vr-health-track" aria-hidden="true"><i id="game-health-bar"></i></div>
+      <p id="game-status" class="vr-game-status" role="status">Oyun hazır.</p>
+      <div class="vr-actions">
+        <button type="button" class="vr-btn" id="game-enter">3D önizlemeyi başlat</button>
+        <button type="button" class="vr-btn" id="game-vr-enter-panel">WebXR oyununa gir</button>
+        <button type="button" class="vr-btn vr-btn-ghost" id="game-weapon-btn">Yumruk / enerji silahı · F</button>
+        <button type="button" class="vr-btn vr-btn-ghost" id="game-reset">Dünyayı yenile · R</button>
+      </div>
+      <p class="vr-game-help">Masaüstü: WASD hareket · fare sürükle bakış · tık/boşluk vuruş · F silah · R yenile. Quest: eller görünür · sol çubukla yürü · sağ çubukla 30° dön · tetikle vur/kır · kavrama tuşuyla silahı al/bırak · silah standına bakıp tetikle al. İnternet veya AI anahtarı gerekmez.</p>
+    </section>
+
+    <aside class="vr-nasa" id="vr-nasa" hidden>
+      <div class="vr-nasa-head">
+        <span class="vr-dot"></span>
+        <strong>Nova • derin</strong>
+        <button type="button" class="vr-x" id="vr-nasa-close" aria-label="Nova panelini kapat">×</button>
+      </div>
+      <p id="vr-nasa-state" class="vr-nasa-state">Hazır</p>
+      <p id="vr-nasa-you" class="vr-nasa-you" aria-live="polite"></p>
+      <p id="vr-nasa-ai" class="vr-nasa-ai" aria-live="polite"></p>
+      <section class="vr-nova-games" aria-label="Meta oyunları">
+        <strong>Meta oyunları</strong>
+        <p>Sinema ile aynı Nova VR uygulamasında: ev, kırılabilir bloklar, zombiler, yumruk ve enerji silahı. Anahtar gerekmez.</p>
+        <button type="button" class="vr-btn" id="vr-nasa-games">Meta oyunlarına geç</button>
+      </section>
+      <div class="vr-nasa-rate">
+        <label for="vr-nasa-rate">Nova ses hızı</label>
+        <input type="range" id="vr-nasa-rate" min="0.5" max="2" step="0.05" value="2" />
+        <span id="vr-nasa-rate-label">2.00x</span>
+      </div>
+      <div class="vr-nasa-actions">
+        <button type="button" class="vr-btn" id="vr-nasa-mic">Mikrofonla konuş</button>
+        <button type="button" class="vr-btn" id="vr-nasa-talk">Nova ile konuş</button>
+      </div>
+      <form id="vr-nasa-form" class="vr-nasa-form">
+        <input id="vr-nasa-input" type="text" maxlength="600" placeholder="Nova’ya konuş…" autocomplete="off" />
+        <button type="submit" class="vr-btn">Gönder</button>
+      </form>
+    </aside>
+
+    <aside class="vr-admin" id="vr-admin" hidden>
+      <div class="vr-admin-head">
+        <span class="vr-dot"></span>
+        <strong>VR yönetici · V-1.0 / V-3.1</strong>
+        <button type="button" class="vr-x" id="vr-admin-close" aria-label="Yönetici panelini kapat">×</button>
+      </div>
+      <p class="vr-admin-note">Cihaz yöneticiliği verilmez. Yalnızca bu sitenin sayfalarını açma yetkisi vardır; “3.1’i aç”, “sürümleri aç”, “galeriyi aç” gibi komutlar çalışır.</p>
+      <label class="vr-admin-toggle"><input type="checkbox" id="vr-admin-toggle" /><span>Komut modunu etkinleştir</span></label>
+      <div class="vr-admin-actions">
+        <button type="button" class="vr-btn" id="vr-admin-mic">“Şunu aç” de</button>
+      </div>
+      <form id="vr-admin-form" class="vr-admin-form">
+        <input id="vr-admin-input" type="text" maxlength="300" placeholder="Örn: 3.1’i aç" autocomplete="off" />
+        <button type="submit" class="vr-btn">Çalıştır</button>
+      </form>
+      <p id="vr-admin-status" class="vr-admin-status" role="status">Kapalı</p>
+      <ul id="vr-admin-routes" class="vr-admin-routes"></ul>
+    </aside>
+
+    <section class="vr-download-help" id="vr-download-help" hidden aria-label="Quest VR paketi kurulumu">
+      <div class="vr-admin-head">
+        <span class="vr-dot"></span>
+        <strong>Quest paketi indirildi</strong>
+        <button type="button" class="vr-x" id="vr-download-help-close" aria-label="Kurulum panelini kapat">×</button>
+      </div>
+      <p class="vr-admin-note">ZIP’i Quest 3’te açıp <b>BASLAT-VR.html</b> dosyasını Quest Browser ile çalıştır. XSX AI VR logosu yüklenir; yalnızca <b>1.0</b> ve <b>3.1</b> seçeneklerinin olduğu sürüm ekranı açılır ve indirme bağlantıları gizlenir.</p>
+      <ol class="vr-download-steps">
+        <li>Quest dosyalarında <b>İndirilenler</b> → ZIP’i ayıkla.</li>
+        <li>Çıkan klasörde <b>BASLAT-VR.html</b> → Quest Browser ile aç.</li>
+        <li>Sürüm ekranında <b>1.0</b>, <b>3.1</b> veya <b>VR sinemasına gir</b> seç.</li>
+        <li>Sinemada <b>Sinema</b> / <b>Meta oyunları</b> düğmeleriyle tek uygulamada geçiş yap.</li>
+        <li>İstersen menüden <b>Ana ekrana ekle</b> ile PWA olarak kur.</li>
+      </ol>
+      <p class="vr-download-note">ZIP’i açıp <b>BASLAT-VR.html</b> dosyasını çalıştırınca 3D önizleme doğrudan açılır; <b>VR’a gir</b> düğmesi WebXR oturumunu başlatır. WebXR için HTTPS gerekir; komut modu yalnızca bu pakette açıktır.</p>
+      <div class="vr-actions">
+        <a class="vr-btn" id="vr-download-link" href="indir/XSX-AI-VR-3.1.0-Quest.zip" download>XSX-AI-VR-3.1.0-Quest.zip</a>
+        <a class="vr-btn vr-btn-ghost" href="vr.html?from=quest&admin=1&autoplay=1">Paketi direkt aç</a>
+        <button type="button" class="vr-btn vr-btn-ghost" id="vr-download-help-close-2">Kapat</button>
+      </div>
+    </section>
+
+    <footer class="vr-foot">
+      <p id="vr-status">VR hazır değil · WebXR destekli tarayıcı gerekir</p>
+      <p class="vr-hint">Meta Quest 3’te HTTPS adresiyle aç · Quest Browser → Oculus menüsü → WebXR → Derinlik. Sinema ve Meta oyunları tek uygulamada; telefonda veya bilgisayarda 3D önizleme çalışır.</p>
+    </footer>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/surum/core.js?v=3.1.0-15"></script>
+  <script src="js/vr-share.js?v=3.1.0-3"></script>
+  <script src="js/vr-download.js?v=3.1.0-16"></script>
+  <script src="js/vr-game.js?v=3.1.0-15"></script>
+  <script src="js/vr.js?v=3.1.0-16"></script>
+  <script src="js/onboarding.js?v=3.1.0-15"></script>
+  <script src="js/install-state.js"></script>
+<script src="js/lzma.js"></script>
+<script src="js/download-lzma.js" defer></script>
+</body>
+</html>

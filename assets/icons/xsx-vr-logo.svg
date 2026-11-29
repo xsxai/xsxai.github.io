@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="XSX AI VR logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#130810"/>
+      <stop offset="1" stop-color="#05060a"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff2d55"/>
+      <stop offset="1" stop-color="#2ee6d6"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#bg)"/>
+  <rect x="7" y="7" width="242" height="242" rx="47" fill="none" stroke="url(#neon)" stroke-width="3" opacity=".75"/>
+  <g filter="url(#glow)" fill="none" stroke="url(#neon)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 70 L178 186" stroke-width="16"/>
+    <path d="M178 70 L78 186" stroke-width="16"/>
+  </g>
+  <path d="M52 116 H204 C214 116 220 124 218 134 L210 166 C207 178 198 186 186 186 H160 L144 168 H112 L96 186 H70 C58 186 49 178 46 166 L38 134 C36 124 42 116 52 116 Z"
+        fill="#0b0d14" stroke="#2ee6d6" stroke-width="4"/>
+  <path d="M60 132 H196" stroke="#ff2d55" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <circle cx="80" cy="151" r="7" fill="#2ee6d6"/>
+  <circle cx="176" cy="151" r="7" fill="#ff2d55"/>
+</svg>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#020a03" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="description" content="XSX AI 1.0.0 — ilk sürüm. Komut satırı arayüzü, hafızasız tek tur Gemini sohbeti." />
+  <title>XSX AI 1.0.0 — Nöral Terminal (ilk sürüm)</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png" />
+  <link rel="stylesheet" href="../css/surum/ortak.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="../css/surum/v10.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="../css/onboarding.css?v=3.1.0-15" />
+</head>
+<body class="v10">
+  <div class="crt">
+    <header class="t-top">
+      <span class="t-title">XSX AI v1.0.0 <span class="t-dim">— NÖRAL TERMİNAL • 14.11.2026</span></span>
+      <a class="t-back" href="../surumler.html#surum-1-0-0">[ ← SÜRÜMLER ]</a>
+    </header>
+    <div class="version-access">
+      <button type="button" class="t-ai" data-ai-provider="google">Gemini</button>
+      <button type="button" class="t-ai" data-ai-provider="openai">OpenAI</button>
+      <button type="button" class="t-ai" data-source-open>Kaynak kod</button>
+      <a class="vr-link" href="../vr.html?from=1-0">VR · sinema + Meta oyunları</a>
+      <button type="button" class="vr-download-btn" data-vr-download data-vr-from="1-0">VR İNDİR</button>
+      <button type="button" id="mic" hidden aria-pressed="false">Konuş</button>
+      <span id="voice-status" role="status"></span>
+      <a href="../indir/XSX-AI-Tum-Surumler-Web.zip" download>Windows / telefon · ZIP indir</a>
+    </div>
+    <div class="t-out" id="out" role="log" aria-live="polite" aria-label="Terminal çıktısı"></div>
+    <form class="t-line" id="form" autocomplete="off">
+      <label class="t-prompt" for="cmd">XSX&gt;</label>
+      <input class="t-input" id="cmd" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="send" maxlength="400" aria-label="Komut veya soru" />
+    </form>
+  </div>
+  <noscript><p class="t-noscript">XSX AI 1.0 için JavaScript gerekli.</p></noscript>
+  <script src="../js/surum/core.js?v=3.1.0-15"></script>
+  <script src="../js/surum/v10.js?v=3.1.0-15"></script>
+  <script src="../js/vr-download.js?v=3.1.0-15"></script>
+  <script src="../js/onboarding.js?v=3.1.0-15"></script>
+  <script src="../js/install-state.js"></script>
+<script src="../js/lzma.js"></script>
+<script src="../js/download-lzma.js" defer></script>
+</body>
+</html>

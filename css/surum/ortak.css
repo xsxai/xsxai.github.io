@@ -1,0 +1,50 @@
+/* XSX AI sürüm sayfaları — ortak taban */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+a { color: inherit; }
+.version-access { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; font-size: 12px; }
+.version-access a { margin-left: auto; }
+.version-access button, .version-speak { border: 1px solid currentColor; border-radius: 5px; color: inherit; background: transparent; padding: 5px 9px; font: inherit; font-size: 12px; }
+.version-access [role="status"] { max-width: 100%; overflow-wrap: anywhere; }
+.version-access button[aria-pressed="true"] { background: rgba(127, 127, 127, .25); }
+.version-access a.vr-link { margin-left: 0; border: 1px solid #ff2d55; border-radius: 5px; padding: 5px 9px; color: #ff6b81; text-decoration: none; font-weight: 700; }
+.version-access a.vr-link:hover { background: rgba(255, 45, 85, .16); }
+.version-access .vr-download-btn { margin-left: 0; border: 1px solid #ff2d55; border-radius: 5px; padding: 5px 9px; background: rgba(255,45,85,.18); color: #ffb3c2; font-weight: 700; }
+.version-access .vr-download-btn:hover { background: rgba(255,45,85,.32); }
+.rail .rail-vr { text-decoration: none; color: inherit; }
+.rail .rail-vr:hover, .rail .rail-vr:focus-visible { color: #ff2d55; }
+.m-vr { display: inline-block; margin-top: 8px; color: #ffb3c2; font-size: 13px; font-weight: 600; text-decoration: none; }
+.nova-tools .tool-vr { display: block; text-decoration: none; padding: 11px 12px; border: 1px dashed rgba(255,45,85,.55); border-radius: 12px; background: rgba(255,45,85,.07); color: inherit; font-size: 13px; }
+.nova-tools .tool-vr small { display: block; opacity: .7; margin-top: 3px; font-size: 11px; }
+
+/* Markdown — renkler sürüm temasından gelir */
+.md p { margin: 0 0 .7em; }
+.md p:last-child { margin-bottom: 0; }
+.md h3, .md h4, .md h5, .md h6 { margin: .9em 0 .45em; line-height: 1.25; }
+.md h3 { font-size: 1.18em; } .md h4 { font-size: 1.08em; } .md h5, .md h6 { font-size: 1em; }
+.md ul, .md ol { margin: .2em 0 .8em; padding-left: 1.4em; }
+.md li { margin: .2em 0; }
+.md code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; padding: .08em .35em; border-radius: 5px; background: rgba(127, 127, 127, .18); }
+.md blockquote { margin: .6em 0; padding: .3em .9em; border-left: 3px solid currentColor; opacity: .85; }
+.md hr { border: 0; border-top: 1px solid rgba(127, 127, 127, .35); margin: 1em 0; }
+.md a { text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+.md-code { margin: .7em 0; border-radius: 10px; overflow: hidden; border: 1px solid rgba(127, 127, 127, .3); background: rgba(0, 0, 0, .35); }
+.md-code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 12px; letter-spacing: .4px; background: rgba(127, 127, 127, .14); }
+.md-code-head span { text-transform: uppercase; opacity: .8; font-weight: 700; }
+.md-copy { border: 1px solid rgba(127, 127, 127, .45); background: transparent; border-radius: 6px; padding: 3px 9px; font-size: 12px; }
+.md-code pre { margin: 0; padding: 12px; overflow-x: auto; }
+.md-code pre code { background: none; padding: 0; font-size: 13px; line-height: 1.55; white-space: pre; }
+.md-table { overflow-x: auto; margin: .7em 0; }
+.md table { border-collapse: collapse; min-width: 60%; font-size: .94em; }
+.md th, .md td { border: 1px solid rgba(127, 127, 127, .35); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md th { background: rgba(127, 127, 127, .14); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

@@ -1,0 +1,316 @@
+/* XSX AI — anime karakter profili, karakter seçimi ve tam ekran */
+
+.robot-stage.is-real .robot-glow,
+.robot-stage.is-real .robot-canvas-wrap { visibility: hidden; }
+.real-avatar-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(430px 380px at 50% 40%, rgba(46, 230, 214, 0.08), transparent 72%),
+    radial-gradient(300px 280px at 22% 84%, rgba(255, 122, 200, 0.05), transparent 74%);
+}
+.real-avatar-layer.is-active { display: block; animation: avIn 0.45s ease both; }
+
+.ra-bg {
+  position: absolute;
+  inset: -40px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(46, 230, 214, 0.07), rgba(5, 10, 18, 0) 52%),
+    radial-gradient(ellipse 62% 26% at 50% 94%, rgba(154, 168, 255, 0.06), rgba(5, 10, 18, 0) 74%);
+  filter: blur(18px);
+  opacity: 0.8;
+  transform: none;
+  pointer-events: none;
+}
+.ra-stage {
+  --mouth: 0;
+  --tilt: 0;
+  --tilt2: 0;
+  --ra-accent: #2ee6d6;
+  --ra-glow: rgba(46, 230, 214, 0.1);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 16px;
+}
+.ra-stage[data-state="listening"] { --ra-accent: #5eeaff; --ra-glow: rgba(94, 234, 255, 0.15); }
+.ra-stage[data-state="thinking"] { --ra-accent: #9aa8ff; --ra-glow: rgba(154, 168, 255, 0.14); }
+.ra-stage[data-state="speaking"] { --ra-accent: #5cf5e4; --ra-glow: rgba(92, 245, 228, 0.18); }
+.ra-stage[data-state="error"] { --ra-accent: #ff5c7a; --ra-glow: rgba(255, 92, 122, 0.16); }
+
+.ra-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(96%, 390px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(46, 230, 214, 0.06);
+  box-shadow: inset 0 0 60px rgba(46, 230, 214, 0.03);
+  animation: raRing 9s linear infinite;
+  pointer-events: none;
+}
+.ra-ring::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(94, 234, 255, 0.05);
+}
+@keyframes raRing { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.ra-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(90%, 360px);
+  aspect-ratio: 0.92;
+  transform: translate(-50%, -50%);
+  border-radius: 42% 42% 46% 46%;
+  background: radial-gradient(circle, var(--ra-glow), transparent 68%);
+  filter: blur(10px);
+  transition: background 0.5s ease;
+  pointer-events: none;
+}
+
+.ra-float {
+  position: relative;
+  z-index: 2;
+  animation: raFloat 7.6s ease-in-out infinite;
+  transform-origin: 50% 86%;
+}
+.ra-sway {
+  animation: raSway 6.8s ease-in-out infinite;
+  transform-origin: 50% 86%;
+  transform-box: border-box;
+}
+.ra-nod { transform-origin: 50% 84%; }
+.ra-photo {
+  position: relative;
+  width: min(78vw, 310px);
+  aspect-ratio: 1 / 1.08;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: perspective(1000px) rotateY(calc(var(--tilt) * 3deg)) rotateX(calc(var(--tilt2) * 1.6deg));
+  will-change: transform;
+}
+.ra-img,
+.ra-jaw img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  image-rendering: auto;
+  backface-visibility: hidden;
+}
+.ra-img {
+  -webkit-mask-image: linear-gradient(180deg, #000 0 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0 82%, transparent 100%);
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55));
+}
+.ra-jaw {
+  display: none;
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse 27% 19% at 50% 76%, #000 38%, transparent 78%);
+  mask-image: radial-gradient(ellipse 27% 19% at 50% 76%, #000 38%, transparent 78%);
+  transform-origin: 50% 68%;
+  transform: translateY(calc(var(--mouth) * 1.8px)) scaleY(calc(1 + var(--mouth) * 0.018));
+  will-change: transform;
+  pointer-events: none;
+}
+.ra-mouth-shade {
+  display: none;
+  position: absolute;
+  left: 49.6%;
+  top: 69.8%;
+  width: 11.5%;
+  height: calc(1% + var(--mouth) * 1.2%);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  opacity: calc(var(--mouth) * 0.15);
+  background: radial-gradient(ellipse at 50% 32%, #3c0e14 0%, #1a0509 62%, rgba(12, 3, 5, 0) 80%);
+  filter: blur(1.4px);
+  pointer-events: none;
+}
+.ra-spoken {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.035s linear;
+  will-change: opacity;
+}
+.ra-spoken img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  image-rendering: auto;
+  backface-visibility: hidden;
+}
+.ra-scan {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.024) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ra-vignette {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  box-shadow: inset 0 0 70px rgba(2, 6, 12, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  pointer-events: none;
+}
+.ra-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff7ac8;
+  box-shadow: 0 0 12px 2px rgba(255, 122, 200, 0.55);
+  opacity: 0.5;
+  animation: raSpark 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.ra-spark.s1 { left: 16%; top: 28%; }
+.ra-spark.s2 { right: 15%; top: 38%; background: #5cf2e3; box-shadow: 0 0 12px 2px rgba(92, 242, 227, 0.5); animation-delay: 1.7s; }
+.ra-spark.s3 { left: 22%; bottom: 18%; background: #5cf2e3; box-shadow: 0 0 10px 2px rgba(92, 242, 227, 0.45); animation-delay: 3.1s; width: 4px; height: 4px; }
+@keyframes raSpark { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.35; } 50% { transform: translateY(-9px) scale(1.25); opacity: 0.85; } }
+@keyframes raFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes raSway {
+  0%, 100% { transform: rotate(-3.2deg) translateX(-1.5px); }
+  50% { transform: rotate(3.4deg) translateX(1.5px); }
+}
+
+.ra-stage[data-state="speaking"] .ra-nod { animation: raTalk 0.64s ease-in-out infinite; }
+.ra-stage[data-state="speaking"] .ra-photo { box-shadow: none; }
+.ra-stage[data-state="speaking"] .ra-img {
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 24px rgba(92, 245, 228, 0.34));
+}
+.ra-stage[data-state="listening"] .ra-img {
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(94, 234, 255, 0.3));
+}
+.ra-stage[data-state="listening"] .ra-sway { animation: raListen 4.6s ease-in-out infinite; }
+.ra-stage[data-state="thinking"] .ra-sway { animation: raThink 2.6s ease-in-out infinite; }
+.ra-stage[data-state="error"] .ra-sway { animation: raShake 0.5s ease-in-out 3; }
+.ra-stage[data-state="error"] .ra-ring { border-color: rgba(255, 92, 122, 0.28); }
+@keyframes raTalk {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  28% { transform: translate(1.6px, 4.8px) rotate(-1.5deg); }
+  58% { transform: translate(-1.4px, -2.8px) rotate(1.2deg); }
+  82% { transform: translate(0.9px, 1.6px) rotate(-0.5deg); }
+}
+@keyframes raListen { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(2.4deg); } }
+@keyframes raThink {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  35% { transform: rotate(-1.8deg) translateY(-3px); }
+  70% { transform: rotate(1.2deg) translateY(-1px); }
+}
+@keyframes raShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-0.8deg); }
+  75% { transform: translateX(4px) rotate(0.8deg); }
+}
+
+/* ===== Karakter seçimi ===== */
+.char-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.char-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(8, 16, 28, 0.62);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.char-card:hover { border-color: rgba(46, 230, 214, 0.34); transform: translateY(-2px); }
+.char-card.is-active {
+  border-color: rgba(46, 230, 214, 0.55);
+  box-shadow: 0 0 0 1px rgba(46, 230, 214, 0.22), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.char-thumb {
+  position: relative;
+  height: 128px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #050a12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.char-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%; display: block; }
+.char-thumb.is-avatar { background: radial-gradient(circle at 50% 46%, rgba(46, 230, 214, 0.16), transparent 70%); }
+.char-thumb.is-robot { background: radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.18), transparent 72%); }
+.char-thumb .ui-icon { width: 54px; height: 54px; color: var(--accent); }
+.char-meta strong { display: block; font-size: 13px; }
+.char-meta span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.char-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(46, 230, 214, 0.4);
+  background: rgba(46, 230, 214, 0.16);
+  color: #9ffff2;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 700px) {
+  .char-grid { grid-template-columns: 1fr; }
+  .char-thumb { height: 104px; }
+}
+
+/* ===== Oyun tam ekran ===== */
+.game-shell.is-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  padding: 12px;
+  background: #03070f;
+}
+.game-shell.is-fs .tool-head,
+.game-shell.is-fs .ai-prompt-bar,
+.game-shell.is-fs .game-editor-panel { display: none; }
+.game-shell.is-fs .game-grid { grid-template-columns: 1fr; }
+.game-shell.is-fs .game-preview-panel { height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-float, .ra-sway, .ra-nod, .ra-ring, .ra-spark { animation: none !important; }
+}
+body.reduce-motion .ra-float,
+body.reduce-motion .ra-sway,
+body.reduce-motion .ra-nod,
+body.reduce-motion .ra-spark { animation: none !important; }

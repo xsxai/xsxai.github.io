@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c140b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="description" content="XSX AI 2.3.0 — çift panel: soru-cevap günlüğü ve yanıt görüntüleyici, görsel ekleme, sesli okuma." />
+  <title>XSX AI 2.3.0 — Çift Panel</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png" />
+  <link rel="stylesheet" href="../css/surum/ortak.css?v=3.1.0-4" />
+  <link rel="stylesheet" href="../css/surum/v23.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="../css/onboarding.css?v=3.1.0-15" />
+</head>
+<body class="v23">
+  <header class="tabs-bar">
+    <span class="mark">XSX<b>2.3</b></span>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Oturumlar"></div>
+    <button type="button" class="tab-add" id="tab-add" aria-label="Yeni oturum">+</button>
+    <button type="button" class="bar-btn" id="keybtn">Anahtar</button>
+    <a class="bar-btn" href="../surumler.html#surum-2-3-0">Sürümler</a>
+  </header>
+
+  <nav class="switch" aria-label="Görünüm">
+    <button type="button" data-view="log" class="is-on">Sohbet</button>
+    <button type="button" data-view="view">Yanıt</button>
+  </nav>
+
+  <div class="panes" id="panes" data-view="log">
+    <section class="pane pane-log" aria-label="Soru-cevap günlüğü">
+      <div class="log" id="log"></div>
+      <form class="ask" id="form">
+        <div class="ask-files" id="files" hidden></div>
+        <textarea id="msg" rows="3" maxlength="6000" placeholder="Sorunu yaz… (Ctrl+Enter gönderir)" aria-label="Soru"></textarea>
+        <div class="ask-row">
+          <label class="attach">
+            <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
+            <span>Görsel ekle</span>
+          </label>
+          <label class="draw23" title="Açıkken yazdığın şeyin görselini oluşturur">
+            <input type="checkbox" id="draw" />
+            <span>Görsel çiz</span>
+          </label>
+          <button type="button" class="mic23" id="mic" hidden aria-pressed="false">Sesle yaz</button>
+          <span class="ask-hint">Ctrl+Enter</span>
+          <button type="submit" id="send">Sor</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="pane pane-view" aria-label="Yanıt görüntüleyici">
+      <div class="view-head">
+        <h2>Yanıt Görüntüleyici</h2>
+        <div class="view-tools">
+          <button type="button" id="t-copy" disabled>Kopyala</button>
+          <button type="button" id="t-save" disabled>.txt indir</button>
+          <button type="button" id="t-speak" disabled hidden>Sesli oku</button>
+        </div>
+      </div>
+      <p class="view-q" id="view-q"></p>
+      <div class="view-body md" id="view" aria-live="polite"></div>
+      <div class="version-access"><a class="vr-link" href="../vr.html?from=2-3">VR sineması</a><a href="../indir/XSX-AI-Tum-Surumler-Web.zip" download>Windows / telefon · ZIP indir</a></div>
+      <p class="view-meta" id="view-meta"></p>
+    </section>
+  </div>
+
+  <div class="keydlg" id="keydlg" hidden role="dialog" aria-modal="true" aria-labelledby="kd-title">
+    <form class="keydlg-card" id="keyform">
+      <h2 id="kd-title">Gemini anahtarı</h2>
+      <p>2.3, Google AI Studio anahtarınla çalışır. Anahtar bu tarayıcıda saklanır, başka yere gönderilmez.</p>
+      <input id="keyinput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… / AQ.…" aria-label="Gemini anahtarı" />
+      <p class="kd-err" id="keyerr" role="alert"></p>
+      <div class="kd-row">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Anahtar al</a>
+        <button type="button" id="keycancel">Kapat</button>
+        <button type="submit" class="kd-save">Kaydet</button>
+      </div>
+    </form>
+  </div>
+  <script src="../js/surum/core.js?v=3.1.0-15"></script>
+  <script src="../js/surum/v23.js?v=3.1.0-15"></script>
+  <script src="../js/onboarding.js?v=3.1.0-15"></script>
+    <script src="../js/install-state.js"></script>
+<script src="../js/lzma.js"></script>
+<script src="../js/download-lzma.js" defer></script>
+</body>
+</html>

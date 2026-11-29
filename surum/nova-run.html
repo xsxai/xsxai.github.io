@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Nova uygulama</title>
+<style>html,body{margin:0;min-height:100%;background:#0b0b10;color:#9a9aa8;font:14px system-ui,sans-serif}p{padding:16px}</style>
+</head>
+<body>
+<p>Uygulama yükleniyor…</p>
+<script>
+(function () {
+  var home = new URL(location.href).origin;
+  var PRELUDE = '<script>(function(){' +
+    'function mk(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},' +
+    'setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},' +
+    'key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}' +
+    '["localStorage","sessionStorage"].forEach(function(n){var ok=false;try{ok=!!window[n]}catch(e){}' +
+    'if(!ok){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(e){}}});' +
+    'function post(m){try{parent.postMessage({__novaRunError:true,message:String(m).slice(0,400)},"*")}catch(e){}}' +
+    'window.addEventListener("error",function(e){if(e.message)post(e.message+(e.lineno?" (satır "+e.lineno+")":""))});' +
+    'window.addEventListener("unhandledrejection",function(e){var r=e.reason;post("İşlenmemiş hata: "+(r&&r.message||r))});' +
+    '})();<\/script>';
+
+  function withPrelude(html) {
+    var m = html.match(/<head[^>]*>/i) || html.match(/<html[^>]*>/i);
+    if (m) return html.slice(0, m.index + m[0].length) + PRELUDE + html.slice(m.index + m[0].length);
+    var d = html.match(/<!doctype[^>]*>/i);
+    if (d) return html.slice(0, d.index + d[0].length) + PRELUDE + html.slice(d.index + d[0].length);
+    return PRELUDE + html;
+  }
+
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (!data || data.__novaRun !== true || window.__novaStarted) return;
+    if (event.source !== window.parent) return;
+    if (event.origin !== home && !(location.protocol === 'file:' && (event.origin === 'null' || event.origin === 'file://'))) return;
+    window.__novaStarted = true;
+    document.open();
+    document.write(withPrelude(String(data.html || '')));
+    document.close();
+  });
+  parent.postMessage({ __novaRunReady: true }, location.protocol === 'file:' ? '*' : home);
+})();
+</script>
+<script src="../js/lzma.js"></script>
+<script src="../js/download-lzma.js" defer></script>
+</body>
+</html>

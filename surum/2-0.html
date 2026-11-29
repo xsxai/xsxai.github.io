@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#008080" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="description" content="XSX AI 2.0.0 — klasik pencere arayüzü, kısa hafızalı Gemini sohbeti." />
+  <title>XSX AI 2.0.0 — Klasik Sohbet Penceresi</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png" />
+  <link rel="stylesheet" href="../css/surum/ortak.css?v=3.1.0-4" />
+  <link rel="stylesheet" href="../css/surum/v20.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="../css/onboarding.css?v=3.1.0-15" />
+</head>
+<body class="v20">
+  <div class="desk">
+    <section class="win" aria-labelledby="win-title">
+      <div class="win-title">
+        <span class="win-ico" aria-hidden="true">X</span>
+        <h1 id="win-title">XSX AI 2.0 — Sohbet</h1>
+        <a class="win-x" href="../surumler.html#surum-2-0-0" title="Kapat ve sürümlere dön" aria-label="Kapat ve sürümlere dön">×</a>
+      </div>
+      <div class="win-menu" role="toolbar" aria-label="Menü">
+        <button type="button" data-act="clear"><u>Y</u>eni sohbet</button>
+        <button type="button" data-act="key"><u>A</u>nahtar</button>
+        <button type="button" data-act="about"><u>H</u>akkında</button>
+      </div>
+
+      <div class="win-panel" id="keybox" hidden>
+        <form id="keyform" class="win-group">
+          <p class="win-legend">Gemini anahtarı</p>
+          <label for="keyinput">Google AI Studio anahtarı (AIza… / AQ.…)</label>
+          <input id="keyinput" type="password" autocomplete="off" spellcheck="false" />
+          <p class="win-small">Anahtar yalnızca bu tarayıcıda saklanır ve XSX AI 2.4 ile ortaktır. Anahtar al: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a></p>
+          <p class="win-err" id="keyerr" role="alert"></p>
+          <div class="win-btns"><button type="submit" class="b98">Tamam</button><button type="button" class="b98" data-act="close-key">İptal</button></div>
+        </form>
+      </div>
+
+      <div class="win-panel" id="about" hidden>
+        <div class="win-group">
+          <p class="win-legend">XSX AI 2.0 hakkında</p>
+          <p>Sürüm 2.0.0 • 15 Kasım 2026. Klasik sohbet penceresi.</p>
+          <p>Hafıza: son 2 soru-cevap • yanıt sınırı 320 token • düz metin.</p>
+          <div class="win-btns"><button type="button" class="b98" data-act="close-about">Tamam</button></div>
+        </div>
+      </div>
+
+      <form class="win-compose" id="form">
+        <label for="msg">Mesajın:</label>
+        <div class="win-compose-row">
+          <textarea id="msg" rows="2" maxlength="1000" spellcheck="true"></textarea>
+          <button type="submit" class="b98 b98-main" id="send">Gönder</button>
+        </div>
+        <div class="version-access"><a class="vr-link" href="../vr.html?from=2-0">VR sineması</a><button type="button" id="mic" hidden aria-pressed="false">Konuş</button><span id="voice-status" role="status"></span><a href="../indir/XSX-AI-Tum-Surumler-Web.zip" download>Windows / telefon · ZIP indir</a></div>
+        <span class="win-count" id="count">0 / 1000</span>
+      </form>
+
+      <div class="win-log" id="log" role="log" aria-live="polite" aria-label="Sohbet geçmişi (en yeni üstte)"></div>
+
+      <div class="win-status">
+        <span id="status">Hazır</span>
+        <span class="win-progress" id="progress" hidden><i></i></span>
+        <span id="memo">Hafıza: 0/2</span>
+      </div>
+    </section>
+
+    <nav class="taskbar" aria-label="Görev çubuğu">
+      <a class="start" href="../surumler.html#surum-2-0-0"><b>X</b> Sürümler</a>
+      <span class="task">XSX AI 2.0</span>
+      <span class="clock" id="clock"></span>
+    </nav>
+  </div>
+  <script src="../js/surum/core.js?v=3.1.0-15"></script>
+  <script src="../js/surum/v20.js?v=3.1.0-15"></script>
+  <script src="../js/onboarding.js?v=3.1.0-15"></script>
+  <script src="../js/install-state.js"></script>
+<script src="../js/lzma.js"></script>
+<script src="../js/download-lzma.js" defer></script>
+</body>
+</html>

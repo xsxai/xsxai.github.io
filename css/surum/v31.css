@@ -1,0 +1,23 @@
+/* XSX AI 3.1 — Nova AI video, meme, VR ve üretim araçları */
+body.v31 .opt { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
+body.v31 .opt select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #121219; color: var(--ink); font-size: 13px; }
+body.v31 .tool-opts { align-items: center; }
+body.v31 .opt-note { flex-basis: 100%; color: #7a7a88; font-size: 12px; }
+body.v31 .rail-vr { text-decoration: none; color: var(--ink); background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+body.v31 .rail-vr:hover, body.v31 .rail-vr:focus-visible { border-color: #ff2d55; background: rgba(255,45,85,.18); }
+body.v31 .tool-vr { display: block; width: 100%; text-align: left; padding: 11px 12px; border: 1px dashed rgba(255,45,85,.55); border-radius: 12px; background: rgba(255,45,85,.07); color: var(--ink); text-decoration: none; font-size: 13px; }
+body.v31 .tool-vr small { display: block; color: #9aa0ae; margin-top: 3px; font-size: 11px; }
+body.v31 .tool-vr:hover { background: rgba(255,45,85,.16); }
+body.v31 .tool-vr-download { display: block; width: 100%; text-align: left; padding: 11px 12px; border: 1px solid #ff2d55; border-radius: 12px; background: rgba(255,45,85,.18); color: var(--ink); font-size: 13px; font-weight: 700; }
+body.v31 .tool-vr-download small { display: block; color: #ffb3c2; margin-top: 3px; font-size: 11px; font-weight: 500; }
+body.v31 .tool-vr-download:hover { background: rgba(255,45,85,.3); }
+body.v31 .top-vr-download { flex: none; border: 1px solid #ff2d55; border-radius: 999px; padding: 7px 13px; background: rgba(255,45,85,.18); color: #ffb3c2; font-size: 12px; font-weight: 800; letter-spacing: .03em; }
+body.v31 .top-vr-download:hover { background: #ff2d55; color: #fff; }
+
+.m-vr { display: inline-block; margin-top: 8px; color: #ffb3c2 !important; font-size: 13px !important; font-weight: 600; }
+.thread .m-dl { display: inline-block; margin-top: 8px; color: #ffb3c2; text-decoration: none; font-size: 13px; }
+.thread .m-dl:hover { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  body.v31 .ideas { grid-template-columns: 1fr 1fr; }
+}

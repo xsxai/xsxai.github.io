@@ -1,0 +1,14 @@
+/* XSX AI 3.1 — landing ekstraları: VR kartı + OPENAİ ÜCRESİZ KEY paneli */
+.openai-panel { max-width: 920px; }
+.openai-panel h2 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -1px; }
+.openai-panel h2 em, .openai-panel h1 em, .openai-panel h3 em { font-style: normal; color: var(--red); }
+.openai-key-tools { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.openai-key-tools .keyfield { border: 1px solid rgba(255,45,85,.35); background: rgba(255,45,85,.06); border-radius: 16px; padding: 16px; }
+.openai-key-tools textarea { width: 100%; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.4); color: var(--ink); font: inherit; font-size: 12px; }
+.openai-key-tools .keyfield div { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.openai-key-tools .keyfield input { flex: 1; min-width: 220px; }
+.openai-panel .err { margin: 6px 0 0; }
+.openai-results { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.openai-results li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.openai-results li.ok { border-color: rgba(47,211,107,.5); background: rgba(47,211,107,.07); }
+.openai-results li.bad { border-color: rgba(255,45,85,.5); background: rgba(255,45,85,.07); }
