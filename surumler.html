@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/site.css?v=3.1.0-4" />
   <link rel="stylesheet" href="css/onboarding.css?v=3.1.0-15" />
+  <link rel="stylesheet" href="css/releases-gallery.css?v=3.1.0-29" />
 </head>
 <body class="page-releases">
   <div class="scroll-bar" aria-hidden="true"><i id="scroll-bar-fill"></i></div>
@@ -28,6 +29,7 @@
         <a href="index.html#ozellikler">Özellikler</a>
         <a href="index.html#nasil">Nasıl çalışır</a>
         <a class="nav-releases" href="surumler.html" aria-current="page">Sürümler</a>
+        <a href="surumler.html#teknoloji">Teknoloji</a>
         <a href="vr.html">VR · Quest 3</a>
         <a href="index.html#cihazlar">Cihazlar</a>
         <a href="index.html#karakter">Karakter</a>
@@ -44,6 +46,7 @@
       <a href="index.html">Ana sayfa</a>
       <a href="index.html#ozellikler">Özellikler</a>
       <a class="nav-releases" href="surumler.html" aria-current="page">Sürümler</a>
+      <a href="surumler.html#teknoloji">Teknoloji</a>
       <a href="vr.html">VR · Quest 3</a>
       <a href="index.html#cihazlar">Android • iPhone</a>
       <a href="index.html#karakter">Karakter</a>
@@ -81,7 +84,7 @@
         </div>
         <ol class="tm-grid">
           <li>
-            <a class="tm-tile tm-v10" href="surum/1-0.html">
+            <a class="tm-tile tm-v10" href="surum/1-0.html" data-tech-version="1-0">
               <span class="tm-screen" aria-hidden="true"><b>XSX&gt; MERHABA_</b><i></i><i></i></span>
               <span class="tm-ver">1.0.0</span>
               <strong>Terminal</strong>
@@ -90,7 +93,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v20" href="surum/2-0.html">
+            <a class="tm-tile tm-v20" href="surum/2-0.html" data-tech-version="2-0">
               <span class="tm-screen" aria-hidden="true"><b>XSX AI 2.0 _ □ ×</b><i></i><i></i></span>
               <span class="tm-ver">2.0.0</span>
               <strong>Klasik pencere</strong>
@@ -99,7 +102,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v21" href="surum/2-1.html">
+            <a class="tm-tile tm-v21" href="surum/2-1.html" data-tech-version="2-1">
               <span class="tm-screen" aria-hidden="true"><b>☰ Sohbetler</b><i></i><i></i></span>
               <span class="tm-ver">2.1.0</span>
               <strong>Kenar çubuklu</strong>
@@ -108,7 +111,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v22" href="surum/2-2.html">
+            <a class="tm-tile tm-v22" href="surum/2-2.html" data-tech-version="2-2">
               <span class="tm-screen" aria-hidden="true"><b>Mod Merkezi</b><i></i><i></i></span>
               <span class="tm-ver">2.2.0</span>
               <strong>Mod Merkezi</strong>
@@ -117,7 +120,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v23" href="surum/2-3.html">
+            <a class="tm-tile tm-v23" href="surum/2-3.html" data-tech-version="2-3">
               <span class="tm-screen" aria-hidden="true"><b>Oturum 1 | Oturum 2</b><i></i><i></i></span>
               <span class="tm-ver">2.3.0</span>
               <strong>Çift panel</strong>
@@ -126,7 +129,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v24" href="app.html">
+            <a class="tm-tile tm-v24" href="app.html" data-tech-version="2-4">
               <span class="tm-screen" aria-hidden="true"><b>XSX AI V2.4 • 3D</b><i></i><i></i></span>
               <span class="tm-ver">2.4.0</span>
               <strong>Tam uygulama</strong>
@@ -135,7 +138,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v30" href="surum/3-0.html">
+            <a class="tm-tile tm-v30" href="surum/3-0.html" data-tech-version="3-0">
               <span class="tm-screen" aria-hidden="true"><b>Nova ●</b><i></i><i></i></span>
               <span class="tm-ver">3.0.0 • Nova</span>
               <strong>Nova</strong>
@@ -144,7 +147,7 @@
             </a>
           </li>
           <li>
-            <a class="tm-tile tm-v31" href="surum/3-1.html">
+            <a class="tm-tile tm-v31" href="surum/3-1.html" data-tech-version="3-1">
               <span class="tm-screen" aria-hidden="true"><b>Nova 3.1 ●</b><i></i><i></i></span>
               <span class="tm-ver">3.1.0 • güncel</span>
               <strong>Nova 3.1</strong>
@@ -154,6 +157,75 @@
           </li>
         </ol>
         <p class="tm-note">Bütün sürümlerde sesle yazma ve sesli okuma bulunur. 2.3 görsel çizer; Nova 3.0 uygulama/oyun/site oluşturur, web’de arar, PDF ve proje kodlarını inceler ve 3D video çizer; Nova 3.1 AI video, meme, konuşan karakter ve VR ekler. Windows’a özel yönetici işlemleri web paketlerinde yoktur. Bütün sürümler kendi Gemini veya OpenAI anahtarınla çalışır; anahtar bir kez girilir, bütün sürümler ve 2.4 uygulaması ortak kullanır. Anahtar ve sohbetler yalnızca bu tarayıcıda saklanır.</p>
+      </div>
+    </section>
+
+    <section class="section tech-gallery-section" id="teknoloji" aria-labelledby="tech-gallery-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Teknoloji galerisi</span>
+            <h2 id="tech-gallery-title">Bir karta dokun, <em>teknolojiyi gör</em></h2>
+          </div>
+          <p class="section-sub">“Hangi teknolojiyi kullanıyoruz?” sorusunun cevabı her sürüm için ayrı. HTML’den WebXR’a, Gemini’den LZMA indirme motoruna kadar kullandığımız tüm parçalar bu kartlarda. Fotoğraflar GitHub Pages kopyasında da yayında.</p>
+        </div>
+        <ul class="tech-grid">
+          <li>
+            <button type="button" class="tech-card" data-tech-version="1-0">
+              <span class="tech-card-media"><img src="assets/foto/gelistirici.png" alt="XSX AI 1.0 terminal dönemini temsil eden geliştirici fotoğrafı" loading="lazy" /><span class="tech-card-no">01</span></span>
+              <span class="tech-card-body"><strong>XSX AI 1.0.0</strong><p>Yeşil terminal, tek turlu sohbet ve kendi Gemini anahtarın.</p><span class="tech-card-chips"><span>HTML</span><span>JavaScript</span><span>Gemini API</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="2-0">
+              <span class="tech-card-media"><img src="assets/foto/xsx-sokak.png" alt="XSX AI 2.0 retro masaüstü temasını temsil eden sokak fotoğrafı" loading="lazy" /><span class="tech-card-no">02</span></span>
+              <span class="tech-card-body"><strong>XSX AI 2.0.0</strong><p>İlk pencere arayüzü ve iki turluk kısa hafıza.</p><span class="tech-card-chips"><span>CSS</span><span>Web Speech</span><span>2 tur</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="2-1">
+              <span class="tech-card-media"><img src="assets/avatar/xsx-karakter.jpg" alt="XSX AI 2.1 sohbet düzenini temsil eden karakter fotoğrafı" loading="lazy" /><span class="tech-card-no">03</span></span>
+              <span class="tech-card-body"><strong>XSX AI 2.1.0</strong><p>Kayıtlı sohbetler, kenar çubuğu ve çift model seçimi.</p><span class="tech-card-chips"><span>localStorage</span><span>Gemini + OpenAI</span><span>Speech</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="2-2">
+              <span class="tech-card-media"><img src="assets/avatar/xsx-anime.png" alt="XSX AI 2.2 mod merkezini temsil eden karakter görseli" loading="lazy" /><span class="tech-card-no">04</span></span>
+              <span class="tech-card-body"><strong>XSX AI 2.2.0</strong><p>Beş hazır mod, sesle yazma ve uzayan bağlam.</p><span class="tech-card-chips"><span>Mod motoru</span><span>Speech API</span><span>10 mesaj</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="2-3">
+              <span class="tech-card-media"><img src="assets/foto/xsx-noronal.png" alt="XSX AI 2.3 görsel yeteneklerini temsil eden nöral görsel" loading="lazy" /><span class="tech-card-no">05</span></span>
+              <span class="tech-card-body"><strong>XSX AI 2.3.0</strong><p>Çift panel, görsel anlama ve Canvas üzerinde çizim.</p><span class="tech-card-chips"><span>Canvas</span><span>FileReader</span><span>Vision</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="2-4">
+              <span class="tech-card-media"><img src="assets/avatar/xsx-anime-konusma.png" alt="XSX AI 2.4 konuşan karakter stüdyosu görseli" loading="lazy" /><span class="tech-card-no">06</span></span>
+              <span class="tech-card-body"><strong>XSX AI 2.4.0</strong><p>3D robot, stüdyolar, PWA ve yerel proje deposu.</p><span class="tech-card-chips"><span>WebGL</span><span>PWA</span><span>IndexedDB</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="3-0">
+              <span class="tech-card-media"><img src="assets/foto/xsx-noronal.png" alt="XSX AI 3.0 Nova ajan yapısını temsil eden nöral görsel" loading="lazy" /><span class="tech-card-no">07</span></span>
+              <span class="tech-card-body"><strong>XSX AI 3.0 Nova</strong><p>Uygulama üretimi, web arama, PDF analizi ve 3D video.</p><span class="tech-card-chips"><span>Ajan</span><span>Web Search</span><span>WebGL</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="3-1">
+              <span class="tech-card-media"><img src="assets/foto/xsx-sokak.png" alt="XSX AI 3.1 AI video ve VR dünyasını temsil eden neon sokak görseli" loading="lazy" /><span class="tech-card-no">08</span></span>
+              <span class="tech-card-body"><strong>XSX AI 3.1 Nova</strong><p>Gemini Omni video, meme, konuşan karakter ve Quest 3 VR.</p><span class="tech-card-chips"><span>Gemini Omni</span><span>WebXR</span><span>LZMA</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tech-card" data-tech-version="vr">
+              <span class="tech-card-media"><img src="assets/icons/xsx-vr-logo.svg" alt="XSX AI WebXR Meta Quest 3 logosu" loading="lazy" /><span class="tech-card-no">09</span></span>
+              <span class="tech-card-body"><strong>XSX AI VR</strong><p>Meta Quest 3 için WebXR sineması; APK veya native kurulum yok.</p><span class="tech-card-chips"><span>WebXR</span><span>Three.js</span><span>Quest Browser</span></span><span class="tech-card-cta">Teknolojiyi gör →</span></span>
+            </button>
+          </li>
+        </ul>
+        <p class="tm-note">Kartlar bilgi kartıdır; penceredeki <strong>Sürümü aç</strong> düğmesi seçtiğin sürümü gerçekten başlatır. İndirme düğmeleri GitHub Pages kopyasında da çalışır.</p>
       </div>
     </section>
 
@@ -189,6 +261,34 @@
         <p class="rel-foot">ZIP’ler HTML/CSS/JavaScript içerir, EXE içermez. Windows’ta ZIP’i çıkarıp BASLAT.html dosyasını aç. Telefonda ZIP’i arşiv olarak indirebilirsin; yerel dosya desteği değiştiğinden tam deneyim için Tarayıcıda aç’ı kullan. AI için internet ve kendi Gemini veya OpenAI anahtarın gerekir; mikrofon tarayıcı desteğine bağlıdır. Nova 3.1’de AI video (Gemini Omni 8/15 sn, OpenAI 45 sn kurgu) ve Meta Quest 3 VR sineması var.</p>
       </div>
     </section>
+
+    <dialog id="tech-dialog" class="tech-dialog" aria-labelledby="tech-title">
+      <div class="tech-dialog-head">
+        <span>Teknoloji kimlik kartı</span>
+        <button type="button" class="tech-dialog-close" aria-label="Kapat">×</button>
+      </div>
+      <div class="tech-dialog-body">
+        <div class="tech-dialog-visual">
+          <img id="tech-image" src="assets/foto/gelistirici.png" alt="" />
+          <p>Bu görseller GitHub Pages kopyasında da yayınlanır.</p>
+        </div>
+        <div class="tech-dialog-copy">
+          <h2 id="tech-title">XSX AI</h2>
+          <p class="tech-dialog-tagline" id="tech-tagline"></p>
+          <h3>Hangi teknolojiyi kullanıyoruz?</h3>
+          <div class="tech-dialog-stack" id="tech-stack"></div>
+          <h3>Öne çıkanlar</h3>
+          <ul id="tech-details"></ul>
+          <h3>Not</h3>
+          <p id="tech-note"></p>
+          <div class="tech-dialog-actions">
+            <a class="tech-open" id="tech-open" href="surum/1-0.html">Sürümü aç</a>
+            <a class="tech-zip" id="tech-zip" href="indir/XSX-AI-Tum-Surumler-Web.zip" download>ZIP indir</a>
+            <a id="tech-vr" href="vr.html">VR’ı aç</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </main>
 
   <footer class="site-footer">
@@ -235,6 +335,7 @@
   <script src="js/versions.js?v=3.1.0-1"></script>
   <script src="js/releases.js?v=3.1.0-16"></script>
   <script src="js/vr-download.js?v=3.1.0-16"></script>
+  <script src="js/version-tech.js?v=3.1.0-29"></script>
   <script src="js/site.js"></script>
   <script src="js/onboarding.js?v=3.1.0-15"></script>
   <script src="js/install-state.js"></script>
