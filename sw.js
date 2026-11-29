@@ -3,7 +3,7 @@
 importScripts('./js/lzma-d.js');
 
 /* Her yayında VERSION artırılmalı; eski önbellek activate sırasında silinir. */
-var VERSION = '3.1.0-30';
+var VERSION = '3.1.0-31';
 var CACHE = 'xsx-ai-v' + VERSION;
 
 var XSX_COMBINED = '/indir/xsx-ai-downloads.lzma';
