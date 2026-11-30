@@ -598,7 +598,7 @@
     var items = [
       {
         id: 'real', title: 'Anime Karakter', desc: 'Anime portre; konuşurken ağzı ve kafası hareket eder.',
-        thumb: '<div class="char-thumb"><img src="assets/avatar/xsx-anime-kesim.png" alt="Anime karakter" /></div>'
+        thumb: '<div class="char-thumb"><img src="assets/avatar/xsx-anime-kesim.webp" alt="Anime karakter" /></div>'
       },
       {
         id: 'avatar', title: 'Çizim Karakter', desc: 'Neon çizim; pembe fiyonk, yıldızlar ve mikrofon detayları.',

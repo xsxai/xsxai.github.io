@@ -55,7 +55,7 @@
     '2-2': {
       title: 'XSX AI 2.2.0',
       tagline: 'Mod merkezi: tek sohbettən çok amaçlı çalışma.',
-      image: 'assets/avatar/xsx-anime.png',
+      image: 'assets/avatar/xsx-anime.webp',
       alt: 'XSX AI 2.2 mod merkezini temsil eden anime karakter görseli',
       note: '2.2, farklı görevler için hazır modlar getirir; ses etkileşimi belirginleşir.',
       stack: ['HTML', 'CSS', 'JavaScript', 'SpeechRecognition', 'SpeechSynthesis', 'Mod motoru'],
@@ -87,7 +87,7 @@
     '2-4': {
       title: 'XSX AI 2.4.0',
       tagline: 'Tam uygulama: 3D robot, stüdyolar, Windows.',
-      image: 'assets/avatar/xsx-anime-konusma.png',
+      image: 'assets/avatar/xsx-anime-konusma.webp',
       alt: 'XSX AI 2.4 konuşan karakter ve stüdyo arayüzü görseli',
       note: '2.4 artık bir PWA; 3D karakter ve yerel proje araçları WebGL tarafında çalışır.',
       stack: ['HTML', 'CSS', 'JavaScript', 'PWA', 'Three.js / WebGL', 'IndexedDB', 'BYOK'],
