@@ -606,7 +606,7 @@
     var request;
     try {
       request = navigator.xr.requestSession('immersive-vr', {
-        optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+        optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'plane-detection', 'mesh-detection', 'scene', 'anchors']
       });
     } catch (error) {
       status('VR başlatılamadı: ' + (error && error.message ? error.message : 'bilinmeyen'));
@@ -639,6 +639,20 @@
 
   function exitVR() {
     if (xrSession) xrSession.end().catch(function () {});
+  }
+
+  function scanHome() {
+    var space = renderer && renderer.xr ? renderer.xr.getReferenceSpace() : null;
+    var bounds = space && space.boundsGeometry
+      ? Array.prototype.slice.call(space.boundsGeometry).map(function (p) { return { x: p.x || 0, y: p.y || 0, z: p.z || 0 }; })
+      : [];
+    return {
+      xr: !!xrSession,
+      referenceSpaceType: renderer && renderer.xr && renderer.xr.getReferenceSpaceType ? renderer.xr.getReferenceSpaceType() : 'local-floor',
+      boundedFloor: !!(space && space.boundsGeometry),
+      boundsGeometry: bounds,
+      note: 'Oda taraması WebXR bounded-floor/plane-detection/mesh-detection/scene desteğine bağlıdır; Meta güvenlik sınırları korunur.'
+    };
   }
 
   function moveBy(x, z, dt, forwardObject) {
@@ -793,6 +807,7 @@
     exitVR: exitVR,
     reset: function () { if (started) resetWorld(true); },
     toggleWeapon: toggleWeapon,
+    scanHome: scanHome,
     isXR: function () { return !!xrSession; },
     stats: function () {
       return {

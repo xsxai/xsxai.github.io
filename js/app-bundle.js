@@ -8300,7 +8300,12 @@
     if (dim.suffix) lines.push('Depth: ' + dim.suffix + '.');
     if (cam.suffix) lines.push('Camera: ' + cam.suffix + '.');
     if (String(avoid || '').trim()) lines.push('Avoid: ' + String(avoid).trim() + '.');
-    lines.push('No text overlays, no watermark, no logo, no user interface.');
+    if (options.addLogo) {
+      var requestedLogo = String(options.logoText || 'XSX AI').replace(/[\r\n]/g, ' ').trim().slice(0, 40) || 'XSX AI';
+      lines.push('Add one optional ' + String(options.logoPosition || 'top-right').replace(/[\r\n]/g, ' ').slice(0, 24) + ' text logo reading exactly: "' + requestedLogo + '". Keep it small and readable; no watermark, no other logo, no provider branding.');
+    } else {
+      lines.push('No text overlays, no watermark, no logo, no provider branding, no user interface.');
+    }
     return lines.join('\n');
   }
 
@@ -8762,7 +8767,10 @@
         ctx.fillStyle = '#fff';
         ctx.font = '700 ' + Math.round(m * 0.032) + 'px system-ui, "Segoe UI", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('XSX AI · Gemini Omni · Bölüm ' + Math.max(1, index + 1) + '/' + clips.length, m * 0.02, h - m * 0.035);
+        ctx.fillText('Gemini Omni · Bölüm ' + Math.max(1, index + 1) + '/' + clips.length, m * 0.02, h - m * 0.035);
+        ctx.restore();
+        drawOptionalLogo(ctx, w, h, options);
+        ctx.save();
         ctx.fillStyle = 'rgba(46,230,214,.95)';
         ctx.fillRect(0, h - 3, w * Math.min(1, elapsed / total), 3);
         ctx.restore();
@@ -9446,6 +9454,28 @@
     drawOverlay(ctx, w, h, t, duration, options);
   }
 
+  function drawOptionalLogo(ctx, w, h, options) {
+    if (!options.addLogo) return;
+    var text = String(options.logoText || 'XSX AI').replace(/[\r\n]/g, ' ').trim().slice(0, 40) || 'XSX AI';
+    var m = Math.min(w, h);
+    var pad = Math.round(m * 0.03);
+    var fontSize = Math.max(12, Math.round(m * 0.026));
+    var boxH = Math.round(fontSize * 1.8);
+    ctx.save();
+    ctx.font = '800 ' + fontSize + 'px "Segoe UI", system-ui, sans-serif';
+    var boxW = Math.round(ctx.measureText(text).width + fontSize * 1.4);
+    var position = String(options.logoPosition || 'top-right');
+    var x = position.indexOf('left') !== -1 ? pad : w - pad - boxW;
+    var y = position.indexOf('bottom') !== -1 ? h - pad - boxH : pad;
+    ctx.fillStyle = 'rgba(5,6,10,.62)';
+    ctx.fillRect(x, y, boxW, boxH);
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + fontSize * 0.7, y + boxH / 2);
+    ctx.restore();
+  }
+
   function drawOverlay(ctx, w, h, t, duration, options) {
     var dimLabel = options.dimension === '4d' ? '4D SAHNE' : (options.dimension === '3d' ? '3D SAHNE' : 'YEREL ANİMASYON');
     var shade = ctx.createLinearGradient(0, h * 0.7, 0, h);
@@ -9460,12 +9490,13 @@
     ctx.fillText(text, w * 0.06, h - Math.round(h * 0.11));
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.font = '600 ' + Math.round(Math.min(w, h) * 0.021) + 'px "Cascadia Code", Consolas, monospace';
-    ctx.fillText('XSX AI • ' + dimLabel + ' • AI DEĞİL • ' + duration + ' SN', w * 0.06, h - Math.round(h * 0.055));
+    ctx.fillText(dimLabel + ' • AI DEĞİL • ' + duration + ' SN', w * 0.06, h - Math.round(h * 0.055));
     var progress = Math.min(1, t / duration);
     ctx.fillStyle = 'rgba(255,255,255,0.14)';
     ctx.fillRect(0, h - 4, w, 4);
     ctx.fillStyle = 'rgba(46,230,214,0.9)';
     ctx.fillRect(0, h - 4, w * progress, 4);
+    drawOptionalLogo(ctx, w, h, options);
   }
 
   function generateLocal(options) {
@@ -9586,10 +9617,14 @@
             }
             return;
           }
-          drawOverlay(ctx, canvas.width, canvas.height, t, duration, { prompt: prompt, dimension: dimension });
+          drawOverlay(ctx, canvas.width, canvas.height, t, duration, {
+            prompt: prompt, dimension: dimension,
+            addLogo: !!options.addLogo, logoText: options.logoText, logoPosition: options.logoPosition
+          });
         } else {
           drawFrame(ctx, canvas.width, canvas.height, t, duration, {
-            prompt: prompt, style: options.style, camera: options.camera, dimension: dimension
+            prompt: prompt, style: options.style, camera: options.camera, dimension: dimension,
+            addLogo: !!options.addLogo, logoText: options.logoText, logoPosition: options.logoPosition
           }, rand, palette);
         }
         if (t < duration + 0.18) {
@@ -20796,6 +20831,11 @@
       '</div>' +
       '<div class="field"><label class="label" for="vd-avoid">Kaçınılacaklar (isteğe bağlı)</label>' +
         '<input class="input" id="vd-avoid" data-role="avoid" type="text" maxlength="200" placeholder="örn. kan, şiddet, yazı, filigran" /></div>' +
+      '<div class="field"><label class="label"><input type="checkbox" data-role="add-logo" /> Logo ekle (varsayılan kapalı; alt/üst logo otomatik eklenmez)</label>' +
+        '<div class="vd-split"><div><span class="label">Logo metni</span><input class="input" data-role="logo-text" type="text" maxlength="40" value="XSX AI" /></div>' +
+        '<div><span class="label">Logo konumu</span><div class="vs-chips" data-role="logo-positions">' +
+          chips('logo-position', [['top-left', 'Sol üst'], ['top-right', 'Sağ üst'], ['bottom-left', 'Sol alt'], ['bottom-right', 'Sağ alt']], 'top-right') +
+        '</div></div></div></div>' +
       '<div class="vs-row">' +
         '<button type="button" class="btn btn-primary" data-role="gen-local">' + XSX.icon('game') + '<span>Ücretsiz video (3 sn)</span></button>' +
         '<button type="button" class="btn btn-ghost" data-role="gen-ai">' + XSX.icon('sparkles') + '<span>AI video (Gemini Omni)</span></button>' +
@@ -20835,6 +20875,8 @@
   function bindForm() {
     refs.prompt = el.querySelector('[data-role="prompt"]');
     refs.avoid = el.querySelector('[data-role="avoid"]');
+    refs.addLogo = el.querySelector('[data-role="add-logo"]');
+    refs.logoText = el.querySelector('[data-role="logo-text"]');
     refs.aiBtn = el.querySelector('[data-role="gen-ai"]');
     refs.localBtn = el.querySelector('[data-role="gen-local"]');
     refs.gallery = el.querySelector('[data-role="gallery"]');
@@ -20881,6 +20923,11 @@
         el.querySelectorAll('[data-quality]').forEach(function (node) { node.classList.toggle('is-on', node === btn); });
       });
     });
+    el.querySelectorAll('[data-logo-position]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        el.querySelectorAll('[data-logo-position]').forEach(function (node) { node.classList.toggle('is-on', node === btn); });
+      });
+    });
     el.querySelectorAll('[data-sound]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         sound = btn.getAttribute('data-sound') !== 'off';
@@ -20907,6 +20954,13 @@
       : 'AI video yalnızca Gemini ile üretilir; OpenAI video API’si kapalı. Ücretsiz 3 sn video anahtarsız çalışır. Gemini için Ayarlar > API bölümüne bak.' +
         (info.id === 'openai' ? ' Aktif sağlayıcın OpenAI; video için ayrı Gemini anahtarı saklanabilir.' : '');
     refs.keyNote.classList.toggle('is-warn', !ready);
+  }
+
+  function addLogoValue() { return !!(refs.addLogo && refs.addLogo.checked); }
+  function logoTextValue() { return refs.logoText ? String(refs.logoText.value || 'XSX AI').trim().slice(0, 40) || 'XSX AI' : 'XSX AI'; }
+  function logoPositionValue() {
+    var active = el.querySelector('[data-logo-position].is-on');
+    return active ? active.getAttribute('data-logo-position') : 'top-right';
   }
 
   function setBusy(on, kind) {
@@ -20940,10 +20994,10 @@
     var task = kind === 'ai'
       ? XSX.videos.generateAI({
           prompt: prompt, avoid: avoid, style: style, camera: camera, dimension: dimension, ratio: useRatio,
-          duration: duration, quality: quality,
+          duration: duration, quality: quality, addLogo: addLogoValue(), logoText: logoTextValue(), logoPosition: logoPositionValue(),
           onProgress: function (text) { if (refs.status) refs.status.textContent = text; }
         })
-      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality });
+      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality, addLogo: addLogoValue(), logoText: logoTextValue(), logoPosition: logoPositionValue() });
     activeTask = task;
     task.then(function (record) {
       activeTask = null;
@@ -20965,7 +21019,8 @@
         setBusy(true, 'local');
         if (refs.status) refs.status.textContent = reason + ' — ücretsiz 3 sn klip render ediliyor…';
         var fallback = XSX.videos.generateLocal({
-          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality
+          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality,
+          addLogo: addLogoValue(), logoText: logoTextValue(), logoPosition: logoPositionValue()
         });
         activeTask = fallback;
         fallback.then(function () {

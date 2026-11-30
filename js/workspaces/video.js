@@ -65,6 +65,11 @@
       '</div>' +
       '<div class="field"><label class="label" for="vd-avoid">Kaçınılacaklar (isteğe bağlı)</label>' +
         '<input class="input" id="vd-avoid" data-role="avoid" type="text" maxlength="200" placeholder="örn. kan, şiddet, yazı, filigran" /></div>' +
+      '<div class="field"><label class="label"><input type="checkbox" data-role="add-logo" /> Logo ekle (varsayılan kapalı; alt/üst logo otomatik eklenmez)</label>' +
+        '<div class="vd-split"><div><span class="label">Logo metni</span><input class="input" data-role="logo-text" type="text" maxlength="40" value="XSX AI" /></div>' +
+        '<div><span class="label">Logo konumu</span><div class="vs-chips" data-role="logo-positions">' +
+          chips('logo-position', [['top-left', 'Sol üst'], ['top-right', 'Sağ üst'], ['bottom-left', 'Sol alt'], ['bottom-right', 'Sağ alt']], 'top-right') +
+        '</div></div></div></div>' +
       '<div class="vs-row">' +
         '<button type="button" class="btn btn-primary" data-role="gen-local">' + XSX.icon('game') + '<span>Ücretsiz video (3 sn)</span></button>' +
         '<button type="button" class="btn btn-ghost" data-role="gen-ai">' + XSX.icon('sparkles') + '<span>AI video (Gemini Omni)</span></button>' +
@@ -104,6 +109,8 @@
   function bindForm() {
     refs.prompt = el.querySelector('[data-role="prompt"]');
     refs.avoid = el.querySelector('[data-role="avoid"]');
+    refs.addLogo = el.querySelector('[data-role="add-logo"]');
+    refs.logoText = el.querySelector('[data-role="logo-text"]');
     refs.aiBtn = el.querySelector('[data-role="gen-ai"]');
     refs.localBtn = el.querySelector('[data-role="gen-local"]');
     refs.gallery = el.querySelector('[data-role="gallery"]');
@@ -150,6 +157,11 @@
         el.querySelectorAll('[data-quality]').forEach(function (node) { node.classList.toggle('is-on', node === btn); });
       });
     });
+    el.querySelectorAll('[data-logo-position]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        el.querySelectorAll('[data-logo-position]').forEach(function (node) { node.classList.toggle('is-on', node === btn); });
+      });
+    });
     el.querySelectorAll('[data-sound]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         sound = btn.getAttribute('data-sound') !== 'off';
@@ -176,6 +188,13 @@
       : 'AI video yalnızca Gemini ile üretilir; OpenAI video API’si kapalı. Ücretsiz 3 sn video anahtarsız çalışır. Gemini için Ayarlar > API bölümüne bak.' +
         (info.id === 'openai' ? ' Aktif sağlayıcın OpenAI; video için ayrı Gemini anahtarı saklanabilir.' : '');
     refs.keyNote.classList.toggle('is-warn', !ready);
+  }
+
+  function addLogoValue() { return !!(refs.addLogo && refs.addLogo.checked); }
+  function logoTextValue() { return refs.logoText ? String(refs.logoText.value || 'XSX AI').trim().slice(0, 40) || 'XSX AI' : 'XSX AI'; }
+  function logoPositionValue() {
+    var active = el.querySelector('[data-logo-position].is-on');
+    return active ? active.getAttribute('data-logo-position') : 'top-right';
   }
 
   function setBusy(on, kind) {
@@ -209,10 +228,10 @@
     var task = kind === 'ai'
       ? XSX.videos.generateAI({
           prompt: prompt, avoid: avoid, style: style, camera: camera, dimension: dimension, ratio: useRatio,
-          duration: duration, quality: quality,
+          duration: duration, quality: quality, addLogo: addLogoValue(), logoText: logoTextValue(), logoPosition: logoPositionValue(),
           onProgress: function (text) { if (refs.status) refs.status.textContent = text; }
         })
-      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality });
+      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality, addLogo: addLogoValue(), logoText: logoTextValue(), logoPosition: logoPositionValue() });
     activeTask = task;
     task.then(function (record) {
       activeTask = null;
@@ -234,7 +253,8 @@
         setBusy(true, 'local');
         if (refs.status) refs.status.textContent = reason + ' — ücretsiz 3 sn klip render ediliyor…';
         var fallback = XSX.videos.generateLocal({
-          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality
+          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality,
+          addLogo: addLogoValue(), logoText: logoTextValue(), logoPosition: logoPositionValue()
         });
         activeTask = fallback;
         fallback.then(function () {

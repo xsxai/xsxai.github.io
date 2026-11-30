@@ -1,7 +1,7 @@
 # XSX AI 3.1.0 - SHA-256 dogrulama degerleri
 # <hash>  <dosya>
-62a61ad3cd5fcd07c79f4149b25ccd9ce8b7fcc4e8464b23b7143070429a29d6  XSX-AI-Windows.exe
-69bb68e3477646f13a9795e8b6df8d44d5ceeb679b00eeff2bdd101c58853431  XSX-AI-Tum-Surumler-Web.zip
-07d4a5acb760f69fda105117d4a4d5767afc96109397cf9a10965e34c0a1ef30  XSX-AI-VR-3.1.0-Quest.zip
-fe6e2b55b8fba4920c2f72871cb38294e0c55d89369fbe87ebb97265f2472f14  XSX-AI-Windows-Guvenli.zip
-3aaa5bb7e18797504713dc52335745b7e4395624aea5a55427817d4127c720c4  xsx-ai-downloads.lzma
+3ed8eb418d6ea1bb49090e17a977ca440ad843bf4e7dc044b8a00f07453872cf  XSX-AI-Windows.exe
+c14c7b47ab1ffb924d20b6152ebb1736a44d3706b0d0f48cad93adfa6e176d4f  XSX-AI-Tum-Surumler-Web.zip
+cb1b39be486ccf8b19b55e3d74f8512b8b4bb991c657a086f602c402fac85c3d  XSX-AI-VR-3.1.0-Quest.zip
+136f49290b55612ab9176a27c78369e055bdb7a08f11616fa4232a74ca3c13c2  XSX-AI-Windows-Guvenli.zip
+73bb702882603b923df9f0314987b0bfddb6007edef75a2909da881143b89274  xsx-ai-downloads.lzma

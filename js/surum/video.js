@@ -494,13 +494,7 @@
       ctx.restore();
     }
 
-    ctx.save();
-    ctx.globalAlpha = 0.75;
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 ' + Math.round(m * 0.024) + 'px system-ui, "Segoe UI", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('XSX AI 3.1', w - m * 0.03, m * 0.05);
-    ctx.restore();
+    /* No provider/watermark logo is added. */
     ctx.fillStyle = P.renkler[2];
     ctx.fillRect(0, h - 4, w * Math.min(1, t / dur), 4);
 

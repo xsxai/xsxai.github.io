@@ -65,6 +65,11 @@
       hazard: /^#[0-9a-f]{6}$/i.test(raw.hazard || '') ? raw.hazard : THEMES[theme].hazard,
       detail: /^#[0-9a-f]{6}$/i.test(raw.detail || '') ? raw.detail : THEMES[theme].detail,
       bg: /^#[0-9a-f]{6}$/i.test(raw.bg || '') ? raw.bg : THEMES[theme].bg,
+      addLogo: raw.addLogo === true || raw.logo === true || raw.logo === 'ekle' || raw.logo === 'add',
+      logoText: String(raw.logoText || (typeof raw.logo === 'string' && raw.logo !== 'ekle' && raw.logo !== 'add' ? raw.logo : '') || 'XSX AI').replace(/[\r\n]/g, ' ').trim().slice(0, 40) || 'XSX AI',
+      logoPosition: /^(top-left|top-right|bottom-left|bottom-right)$/.test(raw.logoPosition || '') ? raw.logoPosition : 'top-right',
+      realistic: raw.realistic === true || raw.realistic === 'true' || raw.homeScan === true,
+      homeScan: raw.homeScan === true || raw.scanHome === true || raw.realistic === true,
       version: 1
     };
   }
@@ -74,7 +79,12 @@
       theme: $('vg-theme') ? $('vg-theme').value : 'space',
       goal: $('vg-goal') ? $('vg-goal').value : 'topla',
       level: $('vg-level') ? $('vg-level').value : 'normal',
-      seconds: $('vg-seconds') ? $('vg-seconds').value : 60
+      seconds: $('vg-seconds') ? $('vg-seconds').value : 60,
+      addLogo: $('vg-add-logo') ? $('vg-add-logo').checked : false,
+      logoText: $('vg-logo-text') ? $('vg-logo-text').value : 'XSX AI',
+      logoPosition: $('vg-logo-position') ? $('vg-logo-position').value : 'top-right',
+      realistic: $('vg-realistic') ? $('vg-realistic').checked : false,
+      homeScan: $('vg-home-scan') ? $('vg-home-scan').checked : false
     });
   }
   function fillForm(cfg) {
@@ -83,6 +93,11 @@
     if ($('vg-goal')) $('vg-goal').value = cfg.goal;
     if ($('vg-level')) $('vg-level').value = cfg.level;
     if ($('vg-seconds')) $('vg-seconds').value = String(cfg.seconds);
+    if ($('vg-add-logo')) $('vg-add-logo').checked = !!cfg.addLogo;
+    if ($('vg-logo-text')) $('vg-logo-text').value = cfg.logoText || 'XSX AI';
+    if ($('vg-logo-position')) $('vg-logo-position').value = cfg.logoPosition || 'top-right';
+    if ($('vg-realistic')) $('vg-realistic').checked = !!cfg.realistic;
+    if ($('vg-home-scan')) $('vg-home-scan').checked = !!cfg.homeScan;
   }
 
   function gameScript(cfg) {
@@ -183,8 +198,10 @@
       'vrBtn.addEventListener("click", function () {',
       '  if (session) { var old = session; session = null; old.end(); vrBtn.textContent = "VR’a gir"; return; }',
       '  if (!navigator.xr || !navigator.xr.requestSession) return;',
-      '  navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["dom-overlay", "gamepad"], domOverlay: { root: document.body } }).then(function (next) {',
-      '    session = next; vrBtn.textContent = "VR’dan çık"; next.addEventListener("end", function () { session = null; vrBtn.textContent = "VR’a gir"; }); start();',
+      '  navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["dom-overlay", "gamepad", "hand-tracking", "local-floor", "bounded-floor", "plane-detection", "mesh-detection", "scene", "anchors"], domOverlay: { root: document.body } }).then(function (next) {',
+      '    session = next; window.XSXHands = []; vrBtn.textContent = "VR’dan çık";',
+      '    next.addEventListener("inputsourceschange", function () { window.XSXHands = Array.prototype.slice.call(next.inputSources || []).map(function (s) { return { handedness: s.handedness || "", targetRayMode: s.targetRayMode || "", hasGrip: !!s.gripSpace, hasHand: !!s.hand, joints: s.hand ? Array.from(s.hand.keys ? s.hand.keys() : []) : [], gamepad: !!s.gamepad }; }); });',
+      '    next.addEventListener("end", function () { session = null; vrBtn.textContent = "VR’a gir"; }); start();',
       '  }).catch(function () { vrBtn.textContent = "VR açılamadı"; });',
       '});',
       'reset(); draw(0);',
@@ -203,7 +220,9 @@
       'button{font:600 12px system-ui,sans-serif;color:#05060a;background:' + cfg.accent + ';border:0;border-radius:999px;padding:9px 15px;cursor:pointer}',
       'button#again,button#full{background:rgba(255,255,255,.16);color:#fff}',
       '#msg{position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);padding:14px 20px;border-radius:12px;background:rgba(5,6,10,.86);border:1px solid ' + cfg.accent + ';font-weight:700}',
-      '#tip{position:fixed;top:34px;left:12px;font-size:11px;color:#b9c0c6;pointer-events:none}'
+      '#tip{position:fixed;top:34px;left:12px;font-size:11px;color:#b9c0c6;pointer-events:none}',
+      '#logo{position:fixed;padding:7px 10px;border-radius:8px;background:rgba(5,6,10,.62);color:#fff;font:800 12px system-ui,sans-serif;pointer-events:none;z-index:4}',
+      '#logo.top-left{top:12px;left:12px}#logo.top-right{top:12px;right:12px}#logo.bottom-left{bottom:58px;left:12px}#logo.bottom-right{bottom:58px;right:12px}'
     ].join('');
     return [
       '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">',
@@ -214,6 +233,7 @@
       '<div id="hud"><span>Puan <b id="score">0</b></span><span>Can <b id="lives">' + cfg.lives + '</b></span><span>Süre <b id="time">' + cfg.seconds + '</b></span></div>',
       '<div id="tip">WASD / ok tuşları · fare dokunuş · gamepad · boşluk: ateş · R: yenile</div>',
       '<p id="msg" hidden></p>',
+      (cfg.addLogo ? '<div id="logo" class="' + esc(cfg.logoPosition || 'top-right') + '">' + esc(cfg.logoText || 'XSX AI') + '</div>' : ''),
       '<div id="bar"><button type="button" id="start">Başlat</button><button type="button" id="again">Yeniden başlat</button><button type="button" id="vr">VR’a gir</button><button type="button" id="full">Tam ekran</button></div>',
       '<script>', gameScript(cfg), '</scr' + 'ipt>',
       '</body></html>'
@@ -239,6 +259,11 @@
       '<label>Hedef<select id="vg-goal">' + goalOptions + '</select></label>',
       '<label>Zorluk<select id="vg-level">' + levelOptions + '</select></label>',
       '<label>Süre (sn)<input id="vg-seconds" type="number" min="30" max="180" step="10" value="60"></label>',
+      '<label class="wide"><input id="vg-add-logo" type="checkbox"> Logo ekle (varsayılan kapalı; alt/üst logo yok)</label>',
+      '<label>Logo metni<input id="vg-logo-text" type="text" maxlength="40" value="XSX AI"></label>',
+      '<label>Logo konumu<select id="vg-logo-position"><option value="top-right">Sağ üst</option><option value="top-left">Sol üst</option><option value="bottom-right">Sağ alt</option><option value="bottom-left">Sol alt</option></select></label>',
+      '<label class="wide"><input id="vg-realistic" type="checkbox"> Gerçekçi mod (WebXR el/room desteği iste; cihaz desteği korunur)</label>',
+      '<label class="wide"><input id="vg-home-scan" type="checkbox"> Ev taraması iste · odaya zombiler ekle (WebXR/bounded-floor; Meta sınırları korunur)</label>',
       '</div>',
       '<div class="vr-actions">',
       '<button type="button" class="vr-btn" id="vg-create">Oyunu oluştur</button>',
@@ -321,7 +346,10 @@
         theme: localThemes[Math.floor(Math.random() * localThemes.length)],
         goal: localGoals[Math.floor(Math.random() * localGoals.length)],
         level: ['kolay', 'normal', 'zor'][Math.floor(Math.random() * 3)],
-        seconds: [60, 90, 120][Math.floor(Math.random() * 3)]
+        seconds: [60, 90, 120][Math.floor(Math.random() * 3)],
+        addLogo: false,
+        realistic: true,
+        homeScan: false
       };
       fillForm(normalize(picked));
       status('Yerel fikir seçildi. Kendi Gemini/OpenAI anahtarını kaydedersen Nova özel fikir yazabilir.');
@@ -329,8 +357,8 @@
     }
     status('Nova oyun fikri yazıyor…');
     var system = 'Sen XSX AI VR için oyun fikri tasarımcısısın. SADECE geçerli JSON ver: ' +
-      '{"title":"kısa oyun adı","theme":"space|city|forest|dungeon","goal":"topla|kac|savas","level":"kolay|normal|zor","seconds":60}. ' +
-      'seconds 30 ile 180 arasında olsun. Şiddet, nefret veya telifli karakter yok.';
+      '{"title":"kısa oyun adı","theme":"space|city|forest|dungeon","goal":"topla|kac|savas","level":"kolay|normal|zor","seconds":60,"addLogo":false,"logoText":"XSX AI","logoPosition":"top-right","realistic":true,"homeScan":false}. ' +
+      'seconds 30 ile 180 arasında olsun. Logo varsayılan kapalı; kullanıcı istemedikçe addLogo=false. Meta/WebXR sınırları, erişilebilirlik ve performans korunmalı. Şiddet, nefret veya telifli karakter yok.';
     S.generate({
       system: system,
       contents: [{ role: 'user', parts: [{ text: 'Meta Quest 3 ve tarayıcı için eğlenceli, özgün bir arcade oyun fikri öner.' }] }],

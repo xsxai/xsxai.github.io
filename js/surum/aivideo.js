@@ -720,13 +720,7 @@
     var current = null;
     (opts.lines || []).forEach(function (line) { if (elapsed >= line.start && elapsed <= line.end) current = line.text; });
     if (current) drawCaption(ctx, w, h, current, opts);
-    ctx.save();
-    ctx.globalAlpha = 0.8;
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 ' + Math.round(m * 0.022) + 'px system-ui, "Segoe UI", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('XSX AI 3.1 · NOVA', w - m * 0.03, m * 0.045);
-    ctx.restore();
+    /* No provider/watermark logo is added. */
     ctx.fillStyle = 'rgba(255,45,45,.9)';
     ctx.fillRect(0, h - 5, w * Math.min(1, elapsed / (opts.seconds || 45)), 5);
   }

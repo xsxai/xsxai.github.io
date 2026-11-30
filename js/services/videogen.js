@@ -238,7 +238,12 @@
     if (dim.suffix) lines.push('Depth: ' + dim.suffix + '.');
     if (cam.suffix) lines.push('Camera: ' + cam.suffix + '.');
     if (String(avoid || '').trim()) lines.push('Avoid: ' + String(avoid).trim() + '.');
-    lines.push('No text overlays, no watermark, no logo, no user interface.');
+    if (options.addLogo) {
+      var requestedLogo = String(options.logoText || 'XSX AI').replace(/[\r\n]/g, ' ').trim().slice(0, 40) || 'XSX AI';
+      lines.push('Add one optional ' + String(options.logoPosition || 'top-right').replace(/[\r\n]/g, ' ').slice(0, 24) + ' text logo reading exactly: "' + requestedLogo + '". Keep it small and readable; no watermark, no other logo, no provider branding.');
+    } else {
+      lines.push('No text overlays, no watermark, no logo, no provider branding, no user interface.');
+    }
     return lines.join('\n');
   }
 
@@ -700,7 +705,10 @@
         ctx.fillStyle = '#fff';
         ctx.font = '700 ' + Math.round(m * 0.032) + 'px system-ui, "Segoe UI", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('XSX AI · Gemini Omni · Bölüm ' + Math.max(1, index + 1) + '/' + clips.length, m * 0.02, h - m * 0.035);
+        ctx.fillText('Gemini Omni · Bölüm ' + Math.max(1, index + 1) + '/' + clips.length, m * 0.02, h - m * 0.035);
+        ctx.restore();
+        drawOptionalLogo(ctx, w, h, options);
+        ctx.save();
         ctx.fillStyle = 'rgba(46,230,214,.95)';
         ctx.fillRect(0, h - 3, w * Math.min(1, elapsed / total), 3);
         ctx.restore();
@@ -1384,6 +1392,28 @@
     drawOverlay(ctx, w, h, t, duration, options);
   }
 
+  function drawOptionalLogo(ctx, w, h, options) {
+    if (!options.addLogo) return;
+    var text = String(options.logoText || 'XSX AI').replace(/[\r\n]/g, ' ').trim().slice(0, 40) || 'XSX AI';
+    var m = Math.min(w, h);
+    var pad = Math.round(m * 0.03);
+    var fontSize = Math.max(12, Math.round(m * 0.026));
+    var boxH = Math.round(fontSize * 1.8);
+    ctx.save();
+    ctx.font = '800 ' + fontSize + 'px "Segoe UI", system-ui, sans-serif';
+    var boxW = Math.round(ctx.measureText(text).width + fontSize * 1.4);
+    var position = String(options.logoPosition || 'top-right');
+    var x = position.indexOf('left') !== -1 ? pad : w - pad - boxW;
+    var y = position.indexOf('bottom') !== -1 ? h - pad - boxH : pad;
+    ctx.fillStyle = 'rgba(5,6,10,.62)';
+    ctx.fillRect(x, y, boxW, boxH);
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + fontSize * 0.7, y + boxH / 2);
+    ctx.restore();
+  }
+
   function drawOverlay(ctx, w, h, t, duration, options) {
     var dimLabel = options.dimension === '4d' ? '4D SAHNE' : (options.dimension === '3d' ? '3D SAHNE' : 'YEREL ANİMASYON');
     var shade = ctx.createLinearGradient(0, h * 0.7, 0, h);
@@ -1398,12 +1428,13 @@
     ctx.fillText(text, w * 0.06, h - Math.round(h * 0.11));
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.font = '600 ' + Math.round(Math.min(w, h) * 0.021) + 'px "Cascadia Code", Consolas, monospace';
-    ctx.fillText('XSX AI • ' + dimLabel + ' • AI DEĞİL • ' + duration + ' SN', w * 0.06, h - Math.round(h * 0.055));
+    ctx.fillText(dimLabel + ' • AI DEĞİL • ' + duration + ' SN', w * 0.06, h - Math.round(h * 0.055));
     var progress = Math.min(1, t / duration);
     ctx.fillStyle = 'rgba(255,255,255,0.14)';
     ctx.fillRect(0, h - 4, w, 4);
     ctx.fillStyle = 'rgba(46,230,214,0.9)';
     ctx.fillRect(0, h - 4, w * progress, 4);
+    drawOptionalLogo(ctx, w, h, options);
   }
 
   function generateLocal(options) {
@@ -1524,10 +1555,14 @@
             }
             return;
           }
-          drawOverlay(ctx, canvas.width, canvas.height, t, duration, { prompt: prompt, dimension: dimension });
+          drawOverlay(ctx, canvas.width, canvas.height, t, duration, {
+            prompt: prompt, dimension: dimension,
+            addLogo: !!options.addLogo, logoText: options.logoText, logoPosition: options.logoPosition
+          });
         } else {
           drawFrame(ctx, canvas.width, canvas.height, t, duration, {
-            prompt: prompt, style: options.style, camera: options.camera, dimension: dimension
+            prompt: prompt, style: options.style, camera: options.camera, dimension: dimension,
+            addLogo: !!options.addLogo, logoText: options.logoText, logoPosition: options.logoPosition
           }, rand, palette);
         }
         if (t < duration + 0.18) {
