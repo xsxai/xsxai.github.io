@@ -6,7 +6,7 @@
     { label: 'Güvenli Windows ZIP', href: 'https://xsxai.github.io/indir/XSX-AI-Windows-Guvenli.zip', note: 'EXE + OKUBENI + SHA-256 · doğrulanmış' },
     { label: 'Windows EXE', href: 'https://xsxai.github.io/indir/XSX-AI-Windows.exe', note: 'Doğrudan EXE · SHA-256 doğrulu' },
     { label: 'Tüm Sürümler Web ZIP', href: 'https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip', note: 'PWA · bütün sürümler' },
-    { label: 'VR 1.0 / 3.1 Quest ZIP', href: 'https://xsxai.github.io/indir/XSX-AI-VR-3.1.0-Quest.zip', note: 'Meta Quest 3 · WebXR · logo dahil' }
+    { label: 'VR 1.0 / 3.1 Quest ZIP', href: 'https://xsxai.github.io/indir/', note: 'Meta Quest 3 · WebXR · logo dahil' }
   ];
 
   function node(tag, styles, text) {

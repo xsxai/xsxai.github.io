@@ -154,7 +154,7 @@
     }
 
     if (platform === 'vr') {
-      box.appendChild(download('Quest paketini indir', href('https://xsxai.github.io/indir/XSX-AI-VR-3.1.0-Quest.zip'), 'Quest 3 · WebXR · logo dahil', 'vr'));
+      box.appendChild(download('Quest paketini indir', href('https://xsxai.github.io/indir/'), 'Quest 3 · WebXR · logo dahil', 'vr'));
     } else if (platform === 'android' || platform === 'ios') {
       box.appendChild(download('Telefon paketini indir', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'PWA · bütün sürümler', 'phone'));
       box.appendChild(download('Telefon ZIP yedeği', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'Tarayıcıda açılır web paketi', 'phone'));

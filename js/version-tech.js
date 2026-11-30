@@ -2,6 +2,7 @@
 /* Sürüm kartlarına basınca o sürümün kullandığı teknolojileri gösterir. */
 (function () {
   var ALL_ZIP = 'https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip';
+  var VR_ZIP = 'https://xsxai.github.io/indir/';
 
   var versions = {
     '1-0': {
