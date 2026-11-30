@@ -246,7 +246,7 @@
       '</div>',
       '<p id="vg-status" role="status">Oyun hazır.</p>',
       '<ul class="vr-game-list" id="vg-list"></ul>',
-      '<iframe class="vr-game-frame" id="vg-frame" title="Oyun önizleme" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock" allow="gamepad; xr-spatial-tracking"></iframe>'
+      '<iframe class="vr-game-frame" id="vg-frame" title="Oyun önizleme" src="game-run.html" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock" allow="gamepad; xr-spatial-tracking"></iframe>'
     ].join('');
   }
 

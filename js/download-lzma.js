@@ -3,16 +3,16 @@
    gelir; yoksa tarayıcıda açılır. Her dosya SHA-256 ile doğrulanır. */
 (function () {
   var XSX_FILES = {
-    'XSX-AI-Windows.exe': { start: 0, size: 33557091 },
-  'XSX-AI-Tum-Surumler-Web.zip': { start: 33557091, size: 25482912 },
-  'XSX-AI-VR-3.1.0-Quest.zip': { start: 59040003, size: 8535113 },
-  'XSX-AI-Windows-Guvenli.zip': { start: 67575116, size: 33571143 }
+  'XSX-AI-Windows.exe': { start: 0, size: 33587784 },
+  'XSX-AI-Tum-Surumler-Web.zip': { start: 33587784, size: 25498309 },
+  'XSX-AI-VR-3.1.0-Quest.zip': { start: 59086093, size: 8535153 },
+  'XSX-AI-Windows-Guvenli.zip': { start: 67621246, size: 33609498 }
   };
   var XSX_HASHES = {
-    'XSX-AI-Windows.exe': 'ade6902190fce0c4c8ed27719c68f20730ec39a2bb40f225ad29f3462e893d2c',
-  'XSX-AI-Tum-Surumler-Web.zip': 'a04447df0a90c38bd27116b97bbd68026bb37694a5dcb82c448734cf4131a3d0',
-  'XSX-AI-VR-3.1.0-Quest.zip': 'dd0f3e209ab7fa160e2d75f018df30a9531bdf568b1daa204f35c3c03aace656',
-  'XSX-AI-Windows-Guvenli.zip': 'a6934b36b221996494104ccb998691ce6a46bb95de3db00ee49565cdaad48a5e'
+  'XSX-AI-Windows.exe': '62a61ad3cd5fcd07c79f4149b25ccd9ce8b7fcc4e8464b23b7143070429a29d6',
+  'XSX-AI-Tum-Surumler-Web.zip': '69bb68e3477646f13a9795e8b6df8d44d5ceeb679b00eeff2bdd101c58853431',
+  'XSX-AI-VR-3.1.0-Quest.zip': '07d4a5acb760f69fda105117d4a4d5767afc96109397cf9a10965e34c0a1ef30',
+  'XSX-AI-Windows-Guvenli.zip': 'fe6e2b55b8fba4920c2f72871cb38294e0c55d89369fbe87ebb97265f2472f14'
   };
   var script = document.currentScript;
   var workerUrl = script && script.src ? new URL('lzma-worker.js', script.src).href : null;

@@ -154,16 +154,16 @@
     }
 
     if (platform === 'vr') {
-      box.appendChild(download('Quest paketini indir', href('indir/'), 'Quest 3 · WebXR · logo dahil', 'vr'));
+      box.appendChild(download('Quest paketini indir', href('https://xsxai.github.io/indir/XSX-AI-VR-3.1.0-Quest.zip'), 'Quest 3 · WebXR · logo dahil', 'vr'));
     } else if (platform === 'android' || platform === 'ios') {
-      box.appendChild(download('Telefon paketini indir', href('indir/XSX-AI-Tum-Surumler-Web.zip'), 'PWA · bütün sürümler', 'phone'));
-      box.appendChild(download('Telefon ZIP yedeği', href('indir/XSX-AI-Tum-Surumler-Web.zip'), 'Tarayıcıda açılır web paketi', 'phone'));
+      box.appendChild(download('Telefon paketini indir', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'PWA · bütün sürümler', 'phone'));
+      box.appendChild(download('Telefon ZIP yedeği', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'Tarayıcıda açılır web paketi', 'phone'));
     } else {
-      box.appendChild(download('Güvenli Windows ZIP', href('indir/XSX-AI-Windows-Guvenli.zip'), 'EXE + OKUBENI + SHA-256 · doğrulanmış', 'computer'));
-      box.appendChild(download('Bilgisayar için indir', href('indir/XSX-AI-Windows.exe'), 'Windows EXE · BASLAT.html açılır', 'computer'));
-      box.appendChild(download('Bilgisayar ZIP paketi', href('indir/XSX-AI-Tum-Surumler-Web.zip'), 'EXE yok · BASLAT.html ile açılır', 'computer'));
+      box.appendChild(download('Güvenli Windows ZIP', href('https://xsxai.github.io/indir/XSX-AI-Windows-Guvenli.zip'), 'EXE + OKUBENI + SHA-256 · doğrulanmış', 'computer'));
+      box.appendChild(download('Bilgisayar için indir', href('https://xsxai.github.io/indir/XSX-AI-Windows.exe'), 'Windows EXE · BASLAT.html açılır', 'computer'));
+      box.appendChild(download('Bilgisayar ZIP paketi', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'EXE yok · BASLAT.html ile açılır', 'computer'));
     }
-    box.appendChild(link('Kurulum rehberi', href('indir/OKUBENI.txt'), 'Cihazına göre adımlar'));
+    box.appendChild(link('Kurulum rehberi', href('https://xsxai.github.io/indir/OKUBENI.txt'), 'Cihazına göre adımlar'));
     ui.panelBody.appendChild(box);
   }
 

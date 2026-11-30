@@ -8,10 +8,10 @@ var CACHE = 'xsx-ai-v' + VERSION;
 
 var XSX_COMBINED = '/indir/xsx-ai-downloads.lzma';
 var XSX_FILES = {
-  '/indir/XSX-AI-Windows.exe': { start: 0, size: 33557091 },
-  '/indir/XSX-AI-Tum-Surumler-Web.zip': { start: 33557091, size: 25482912 },
-  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 59040003, size: 8535113 },
-  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 67575116, size: 33571143 }
+  "/indir/XSX-AI-Windows.exe": { start: 0, size: 33587784 },
+  "/indir/XSX-AI-Tum-Surumler-Web.zip": { start: 33587784, size: 25498309 },
+  "/indir/XSX-AI-VR-3.1.0-Quest.zip": { start: 59086093, size: 8535153 },
+  "/indir/XSX-AI-Windows-Guvenli.zip": { start: 67621246, size: 33609498 }
 };
 var XSX_RAW_PROMISE = null;
 function xsxScopeHref(path) { return new URL(path.replace(/^\//, ''), self.registration.scope).href; }

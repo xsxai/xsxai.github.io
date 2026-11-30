@@ -76,5 +76,5 @@ window.XSX_RELEASES = [
 ];
 window.XSX_RELEASES.forEach(function (release) {
   var file = 'XSX-AI-Tum-Surumler-Web.zip';
-  release.downloads = { windows: { href: 'indir/' + file, file: file }, zip: { href: 'indir/' + file } };
+  release.downloads = { windows: { href: 'https://xsxai.github.io/indir/XSX-AI-VR-3.1.0-Quest.zip' + file, file: file }, zip: { href: 'https://xsxai.github.io/indir/XSX-AI-VR-3.1.0-Quest.zip' + file } };
 });

@@ -1,7 +1,7 @@
 'use strict';
 /* Sürüm kartlarına basınca o sürümün kullandığı teknolojileri gösterir. */
 (function () {
-  var ALL_ZIP = 'indir/XSX-AI-Tum-Surumler-Web.zip';
+  var ALL_ZIP = 'https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip';
 
   var versions = {
     '1-0': {
