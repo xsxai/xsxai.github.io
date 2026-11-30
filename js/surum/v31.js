@@ -20,13 +20,14 @@
   var thinkWrap = $('think-wrap'), toolOpts = $('tool-opts'), optRatio = $('opt-ratio'), optSec = $('opt-sec');
   var optMusic = $('opt-music'), optFrame = $('opt-frame'), optNote = $('opt-note'), optDim = $('opt-dim');
   var optEngine = $('opt-engine'), optCharacter = $('opt-character'), optMeme = $('opt-meme'), optCaptions = $('opt-captions');
-  var optFx = $('opt-fx'), optFxLevel = $('opt-fx-level');
+  var optFx = $('opt-fx'), optFxLevel = $('opt-fx-level'), optQuality = $('opt-quality');
 
   var RATIOS = { gorsel: ['1:1', '16:9', '9:16', '4:3', '3:4'], video: ['16:9', '9:16', '1:1'] };
   var DIMS = ['2d', '3d', '4d'];
   var FX = window.XSXVFX ? window.XSXVFX.PRESETS : ['yok', 'sinema', 'neon', 'retro', 'aksiyon', 'ruya'];
   var ENGINES = ['auto', 'gemini', 'openai45', 'local'];
-  var VIDEO_SECS = [3, 5, 8, 15, 30, 45];
+  var QUALITIES = ['mobil', 'sinema', 'ultra'];
+  var VIDEO_SECS = [3, 5, 8, 15, 30, 45, 60, 120, 240];
   var TOOL_LABEL = { web: 'Web araması', gorsel: 'Görsel', video: 'Video', uygulama: 'Uygulama', hafiza: 'Hafıza' };
   var TOOL_HINT = {
     sohbet: 'Nova’ya yaz… (/video, /meme, /görsel, /uygulama, /ara, /vr, /hatırla komutları da çalışır)',
@@ -67,6 +68,7 @@
       vidCaptions: prefs.vidCaptions !== false,
       vidFx: FX.indexOf(prefs.vidFx) !== -1 ? prefs.vidFx : 'sinema',
       vidFxLevel: typeof prefs.vidFxLevel === 'number' && isFinite(prefs.vidFxLevel) ? Math.max(0, Math.min(100, prefs.vidFxLevel)) : 70,
+      vidQuality: QUALITIES.indexOf(prefs.vidQuality) !== -1 ? prefs.vidQuality : 'sinema',
       memory: Array.isArray(prefs.memory) ? prefs.memory.filter(function (x) { return typeof x === 'string' && x.trim(); }).map(function (x) { return x.slice(0, 200); }).slice(0, MAX_NOTES) : []
     }
   };
@@ -966,6 +968,7 @@
       captions: o.captions !== false,
       fx: o.fx || 'sinema',
       fxLevel: typeof o.fxLevel === 'number' ? o.fxLevel : 70,
+      quality: QUALITIES.indexOf(o.quality) !== -1 ? o.quality : 'sinema',
       image: (attachMap[um.id] || []).filter(function (f) { return f.kind === 'image'; })[0] || null
     };
   }
@@ -985,7 +988,7 @@
     if (!A || !A.generate) {
       task = V.create(um.text, {
         ratio: o.ratio, seconds: o.seconds, music: o.music, aiFrame: o.frame, dim: o.dim, image: o.image,
-        fx: o.fx, fxLevel: o.fxLevel, signal: controller.signal,
+        fx: o.fx, fxLevel: o.fxLevel, quality: o.quality, signal: controller.signal,
         onStage: function (name, detail) {
           if (name === 'canvas') { liveCanvas[reply.id] = detail; if (session() === s) renderThread(); return; }
           if (name === 'cizim') paint('Video çiziliyor ve kaydediliyor… %' + Math.round((detail || 0) * 100), 0.08 + (detail || 0) * 0.9);
@@ -1007,6 +1010,7 @@
         captions: o.captions,
         fx: o.fx,
         fxLevel: o.fxLevel,
+        quality: o.quality,
         music: o.music,
         dim: o.dim,
         image: o.image,
@@ -1037,7 +1041,7 @@
       paint('AI video alınamadı; yerel konuşan karakter motoruna geçiliyor…', 0.1);
       return A.localGenerate(um.text, {
         ratio: o.ratio, seconds: o.seconds, music: o.music, dim: o.dim, character: o.character, meme: o.meme,
-        fx: o.fx, fxLevel: o.fxLevel, signal: controller.signal, onProgress: paint
+        fx: o.fx, fxLevel: o.fxLevel, quality: o.quality, signal: controller.signal, onProgress: paint
       }).then(function (out) {
         out.notes = (out.notes || []).concat(['AI video hatası: ' + error.message]);
         reply.engine = 'local';
@@ -1135,7 +1139,7 @@
     if (t === 'video') return {
       ratio: p.vidRatio, seconds: p.vidSec, music: p.vidMusic, frame: p.vidFrame, dim: p.vidDim,
       engine: p.vidEngine, character: p.vidCharacter, meme: p.vidMeme, captions: p.vidCaptions,
-      fx: p.vidFx, fxLevel: p.vidFxLevel
+      fx: p.vidFx, fxLevel: p.vidFxLevel, quality: p.vidQuality
     };
     return null;
   }
@@ -1372,6 +1376,7 @@
     if (optCaptions) optCaptions.checked = p.vidCaptions;
     if (optFx) optFx.value = p.vidFx;
     if (optFxLevel) optFxLevel.value = String(p.vidFxLevel);
+    if (optQuality) optQuality.value = p.vidQuality;
     var aiEngine = t === 'video' && p.vidEngine !== 'local';
     if (optDim) optDim.disabled = aiEngine;
     optFrame.disabled = aiEngine || p.vidDim !== '2d';
@@ -1389,6 +1394,9 @@
     if (t === 'video') {
       var fxName = window.XSXVFX && window.XSXVFX.LABEL[p.vidFx] ? window.XSXVFX.LABEL[p.vidFx].split(' · ')[0] : p.vidFx;
       optNote.textContent += ' · efekt: ' + fxName + ' %' + p.vidFxLevel;
+      var qName = window.XSXV && window.XSXV.QUALITY && window.XSXV.QUALITY[p.vidQuality] ? window.XSXV.QUALITY[p.vidQuality].label : p.vidQuality;
+      optNote.textContent += ' · kalite: ' + qName;
+      if (p.vidSec >= 60) optNote.textContent += ' · ' + p.vidSec + ' snlik film ' + Math.max(4, Math.ceil(p.vidSec / 15)) + ' bölümde üretilir ve gerçek zamanlı kaydedilir (yaklaşık ' + p.vidSec + ' sn sürer)';
     }
   }
 
@@ -1479,6 +1487,11 @@
   });
   if (optFxLevel) optFxLevel.addEventListener('input', function () {
     state.prefs.vidFxLevel = Math.max(0, Math.min(100, Number(optFxLevel.value) || 0));
+    save();
+    setTool('video');
+  });
+  if (optQuality) optQuality.addEventListener('change', function () {
+    state.prefs.vidQuality = QUALITIES.indexOf(optQuality.value) !== -1 ? optQuality.value : 'sinema';
     save();
     setTool('video');
   });

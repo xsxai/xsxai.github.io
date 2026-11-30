@@ -6,7 +6,30 @@
   var MOTIFS = ['yildiz', 'dalga', 'parcacik', 'halka', 'izgara', 'sehir', 'dag', 'ates'];
   var CAMS = ['yakinlas', 'uzaklas', 'sola', 'saga', 'don', 'sabit'];
   var SIZES = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [960, 960] };
+  var QUALITY = {
+    mobil: { label: 'Mobil 720p', width: 960, height: 540, square: 720, fps: 24, bitrate: 3500000 },
+    sinema: { label: 'Sinema 1080p', width: 1280, height: 720, square: 960, fps: 30, bitrate: 6000000 },
+    ultra: { label: 'Ultra 1080p', width: 1600, height: 900, square: 1080, fps: 30, bitrate: 9000000 }
+  };
   var FPS = 30;
+
+  function qualityOf(opts) { return QUALITY[opts && opts.quality] || QUALITY.sinema; }
+  function sizeFor(ratio, opts) {
+    var q = qualityOf(opts);
+    if (ratio === '9:16') return [Math.round(q.width * 9 / 16), q.width];
+    if (ratio === '1:1') return [q.square, q.square];
+    return [q.width, q.height];
+  }
+  function sceneCount(seconds) {
+    var s = Number(seconds) || 5;
+    if (s >= 180) return 16;
+    if (s >= 120) return 12;
+    if (s >= 60) return 8;
+    if (s >= 30) return 6;
+    if (s >= 8) return 4;
+    if (s >= 5) return 3;
+    return 2;
+  }
   var PALETTES = {
     yildiz: ['#05061a', '#2a1b6e', '#7fd6ff'],
     dalga: ['#031a2e', '#0b5f8a', '#7ff0e0'],
@@ -104,16 +127,26 @@
 
   function localPlan(prompt, count) {
     var motif = cueMotif(prompt);
-    var other = MOTIFS[(MOTIFS.indexOf(motif) + 3) % MOTIFS.length];
     var words = String(prompt).replace(/\s+/g, ' ').trim();
     var title = words.length > 34 ? words.slice(0, 33).replace(/\s+\S*$/, '') + '…' : words;
-    var scenes = [
+    var base = [
       { metin: title, motif: motif, kamera: 'yakinlas' },
-      { metin: '', motif: other, kamera: 'sola' },
+      { metin: '', motif: MOTIFS[(MOTIFS.indexOf(motif) + 3) % MOTIFS.length], kamera: 'sola' },
       { metin: 'XSX AI 3.1 Nova', motif: motif, kamera: 'uzaklas' },
       { metin: '', motif: 'halka', kamera: 'don' }
     ];
-    return { baslik: title || 'XSX AI', renkler: PALETTES[motif].slice(), sahneler: scenes.slice(0, count) };
+    var scenes = [];
+    for (var i = 0; i < Math.max(2, count || 4); i++) {
+      var source = base[i % base.length];
+      var scene = { metin: source.metin, motif: source.motif, kamera: source.kamera };
+      if (i >= base.length) {
+        scene.metin = i % 2 === 0 ? 'Bölüm ' + (i + 1) + ' · ' + (title || 'XSX AI') : '';
+        scene.motif = MOTIFS[(MOTIFS.indexOf(motif) + i) % MOTIFS.length];
+        scene.kamera = CAMS[i % CAMS.length];
+      }
+      scenes.push(scene);
+    }
+    return { baslik: title || 'XSX AI', renkler: PALETTES[motif].slice(), sahneler: scenes };
   }
 
   function hex(value, fallback) { return /^#[0-9a-f]{6}$/i.test(String(value || '').trim()) ? String(value).trim() : fallback; }
@@ -150,7 +183,7 @@
     if (!S.hasKey()) return { plan: localPlan(prompt, count), source: 'yerel', note: 'Anahtar olmadığı için sahne planı yerel olarak çıkarıldı.' };
     try {
       var res = await S.generate({
-        tier: 'v30', json: true, maxTokens: 700, temperature: 0.9, timeout: 15000, signal: signal,
+        tier: 'v30', json: true, maxTokens: count > 8 ? 2600 : 700, temperature: 0.9, timeout: count > 8 ? 30000 : 15000, signal: signal,
         system: PLAN_SYSTEM,
         contents: [{ role: 'user', parts: [{ text: 'Video isteği: ' + prompt + '\nSahne sayısı: ' + count }] }]
       });
@@ -768,7 +801,8 @@
   /* opts: ratio, seconds, music, key (Image), three ({style, camera, dimension}), mount(canvas), onProgress(0..1), signal */
   function render(P, opts) {
     return new Promise(function (resolve, reject) {
-      var size = SIZES[opts.ratio] || SIZES['16:9'];
+      var quality = qualityOf(opts);
+      var size = sizeFor(opts.ratio, opts);
       var w = size[0], h = size[1];
       var dur = opts.seconds || 5;
       var canvas = document.createElement('canvas');
@@ -796,7 +830,7 @@
       frame(0);
       if (opts.mount) opts.mount(canvas);
 
-      var stream = canvas.captureStream(FPS);
+      var stream = canvas.captureStream(quality.fps);
       var ac = null;
       var voiceSource = null;
       if ((opts.music || opts.voiceBuffer) && (window.AudioContext || window.webkitAudioContext)) {
@@ -820,7 +854,7 @@
       var mime = pickMime(withAudio);
       var recorder;
       try {
-        recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : { videoBitsPerSecond: 4000000 });
+        recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: quality.bitrate } : { videoBitsPerSecond: quality.bitrate });
       } catch (error) {
         if (ac) ac.close();
         release();
@@ -846,7 +880,7 @@
         var type = (recorder.mimeType || mime || 'video/webm').split(';')[0];
         var blob = new Blob(chunks, { type: type });
         if (!blob.size) { reject(new Error('Video kaydı boş çıktı.')); return; }
-        resolve({ blob: blob, mime: type, ext: /mp4/.test(type) ? 'mp4' : 'webm', width: w, height: h, seconds: dur, audio: withAudio, canvas: canvas, is3d: is3d, fallback: fallback });
+        resolve({ blob: blob, mime: type, ext: /mp4/.test(type) ? 'mp4' : 'webm', width: w, height: h, seconds: dur, audio: withAudio, canvas: canvas, is3d: is3d, fallback: fallback, quality: opts.quality || 'sinema', fps: quality.fps });
       };
       function finish() {
         if (finished) return;
@@ -866,7 +900,7 @@
         }
         frame(t);
         if (opts.onProgress) opts.onProgress(t / dur);
-        setTimeout(tick, 1000 / FPS);
+        setTimeout(tick, 1000 / quality.fps);
       }
       recorder.start(250);
       started = performance.now();
@@ -882,7 +916,7 @@
     if (!supported()) throw new Error('Bu tarayıcı video kaydını desteklemiyor (MediaRecorder yok). Chrome, Edge veya güncel Safari dene.');
     var stage = opts.onStage || function () {};
     var notes = [];
-    var count = opts.seconds >= 8 ? 4 : opts.seconds >= 5 ? 3 : 2;
+    var count = sceneCount(opts.seconds);
     var hasImage = !!(opts.image && opts.image.data);
     var dim = opts.dim === '3d' || opts.dim === '4d' ? opts.dim : '2d';
     if (dim !== '2d' && hasImage) {
@@ -941,7 +975,7 @@
       ratio: opts.ratio, seconds: opts.seconds, music: opts.music, key: key, three: three, signal: opts.signal,
       character: opts.character !== false, meme: !!opts.meme, lines: opts.lines || null,
       voiceBuffer: opts.voiceBuffer || null, title: opts.title || planned.plan.baslik, version: opts.version || '3.1',
-      fx: fx, fxLevel: fxLevel, seed: hashOf(planned.plan.baslik + '|fx'),
+      fx: fx, fxLevel: fxLevel, quality: opts.quality, seed: hashOf(planned.plan.baslik + '|fx'),
       mount: function (canvas) { stage('canvas', canvas); },
       onProgress: function (p) { stage('cizim', p); }
     });
@@ -960,5 +994,5 @@
     return out;
   }
 
-  window.XSXV = { supported: supported, can3d: can3d, create: create, localPlan: localPlan, clean: clean, MOTIFS: MOTIFS };
+  window.XSXV = { supported: supported, can3d: can3d, create: create, localPlan: localPlan, clean: clean, MOTIFS: MOTIFS, QUALITY: QUALITY, sceneCount: sceneCount };
 })();

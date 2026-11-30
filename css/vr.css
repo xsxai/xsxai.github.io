@@ -104,13 +104,27 @@ body.vr-body { font-family: system-ui, "Segoe UI", sans-serif; color: #f4f4f7; }
 .vr-versions button { color: #cfd2dd; text-decoration: none; font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 999px; background: transparent; border: 0; cursor: pointer; font-family: inherit; }
 .vr-versions button:hover { background: rgba(255,255,255,.12); color: #fff; }
 
-.vr-game-panel { position: absolute; top: 64px; left: 14px; width: 300px; max-height: 66%; overflow: auto; background: rgba(10,12,18,.86); border: 1px solid rgba(46,230,214,.35); border-radius: 14px; padding: 12px; z-index: 6; backdrop-filter: blur(10px); }
+.vr-game-panel { position: absolute; top: 64px; left: 14px; width: 340px; max-height: 78%; overflow: auto; background: rgba(10,12,18,.9); border: 1px solid rgba(46,230,214,.35); border-radius: 14px; padding: 12px; z-index: 6; backdrop-filter: blur(10px); }
 .vr-game-hud { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #9ffcf3; margin: 8px 0 5px; }
 .vr-game-hud b { color: #fff; }
 .vr-health-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
 .vr-health-track i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff2d55, #2ee6d6); transition: width .15s; }
 .vr-game-status { font-size: 12px; color: #d7dade; margin: 8px 0; line-height: 1.5; }
 .vr-game-help { font-size: 11px; color: #9aa0ae; line-height: 1.5; margin: 10px 0 0; }
+.vr-game-builder { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(46,230,214,.22); }
+.vr-game-builder h3 { margin: 0 0 6px; font-size: 13px; color: #9ffcf3; }
+.vr-game-builder p { font-size: 11px; line-height: 1.5; color: #b9c0c6; margin: 0 0 8px; }
+.vr-game-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.vr-game-fields label { display: block; font-size: 11px; color: #9aa0ae; }
+.vr-game-fields label.wide { grid-column: 1 / -1; }
+.vr-game-fields input, .vr-game-fields select { width: 100%; box-sizing: border-box; margin-top: 3px; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(46,230,214,.25); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: 12px; }
+.vr-game-builder .vr-actions { margin: 8px 0; }
+.vr-game-builder .vr-btn { font-size: 11px; padding: 6px 10px; }
+.vr-game-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.vr-game-list li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,.05); font-size: 11px; color: #eaf5ff; }
+.vr-game-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vr-game-list button { font: inherit; font-size: 10px; color: #9ffcf3; background: transparent; border: 1px solid rgba(46,230,214,.3); border-radius: 999px; padding: 3px 7px; cursor: pointer; }
+.vr-game-frame { width: 100%; height: 220px; margin-top: 8px; border: 1px solid rgba(46,230,214,.25); border-radius: 10px; background: #05060a; }
 .vr-nova-games { margin: 10px 0; padding: 10px; border: 1px solid rgba(46,230,214,.25); border-radius: 12px; background: rgba(46,230,214,.06); }
 .vr-nova-games strong { font-size: 13px; color: #9ffcf3; }
 .vr-nova-games p { font-size: 12px; color: #b9c0c6; line-height: 1.5; margin: 5px 0 8px; }

@@ -3,15 +3,15 @@
 importScripts('./js/lzma-d.js');
 
 /* Her yayında VERSION artırılmalı; eski önbellek activate sırasında silinir. */
-var VERSION = '3.1.0-40';
+var VERSION = '3.1.0-41';
 var CACHE = 'xsx-ai-v' + VERSION;
 
 var XSX_COMBINED = '/indir/xsx-ai-downloads.lzma';
 var XSX_FILES = {
-  '/indir/XSX-AI-Windows.exe': { start: 0, size: 33545114 },
-  '/indir/XSX-AI-Tum-Surumler-Web.zip': { start: 33545114, size: 33542364 },
-  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 67087478, size: 8518301 },
-  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 75605779, size: 33559341 }
+  '/indir/XSX-AI-Windows.exe': { start: 0, size: 33557311 },
+  '/indir/XSX-AI-Tum-Surumler-Web.zip': { start: 33557311, size: 25483041 },
+  '/indir/XSX-AI-VR-3.1.0-Quest.zip': { start: 59040352, size: 8535111 },
+  '/indir/XSX-AI-Windows-Guvenli.zip': { start: 67575463, size: 33559342 }
 };
 var XSX_RAW_PROMISE = null;
 function xsxScopeHref(path) { return new URL(path.replace(/^\//, ''), self.registration.scope).href; }
@@ -101,6 +101,7 @@ var CORE = [
   './js/vr-share.js',
   './js/vr-download.js',
   './js/vr-game.js',
+  './js/vr-game-builder.js',
   './js/install-state.js',
   './js/app-download.js',
   './js/onboarding.js',

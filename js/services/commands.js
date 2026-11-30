@@ -329,10 +329,11 @@
     var soft = u.softLower(raw);
     var ratio = /(9\s*[:x\/]\s*16|dikey|portre)/i.test(soft) ? '9:16' : (/(1\s*[:x\/]\s*1|kare)/i.test(soft) ? '1:1' : '16:9');
     var duration = 3;
-    var lengthMatch = folded.match(/(\d+)\s*(?:saniye|sn)/);
+    var lengthMatch = folded.match(/(\d+)\s*(?:saniye|sn|dakika|dk)/);
     if (lengthMatch) {
       var wanted = Number(lengthMatch[1]);
-      duration = Math.max(3, Math.min(15, Math.round(wanted || 4)));
+      if (/(dakika|dk)\s*$/i.test(lengthMatch[0])) wanted *= 60;
+      duration = Math.max(3, Math.min(240, Math.round(wanted || 4)));
     }
     var camera = 'auto';
     if (/(orbit|etrafinda|etrafında|donen kamera|dönen kamera)/.test(folded)) camera = 'orbit';

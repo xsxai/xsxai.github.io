@@ -345,6 +345,7 @@
       if (cinemaCanvas) cinemaCanvas.hidden = true;
       var gamePanel = $('vr-game-panel');
       if (gamePanel) gamePanel.hidden = false;
+      if (window.XSXVRGameBuilder && window.XSXVRGameBuilder.onShow) window.XSXVRGameBuilder.onShow();
       var gallery = $('vr-panel');
       if (gallery) gallery.hidden = true;
       var nobody = $('vr-nobody');
@@ -652,6 +653,7 @@
   }
 
   function init() {
+    if (window.XSXVRGameBuilder && window.XSXVRGameBuilder.init) window.XSXVRGameBuilder.init();
     if (navigator.xr && navigator.xr.isSessionSupported) {
       Promise.resolve(navigator.xr.isSessionSupported('immersive-vr'))
         .then(function (ok) { xrSupported = !!ok; })

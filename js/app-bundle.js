@@ -4334,10 +4334,11 @@
     var soft = u.softLower(raw);
     var ratio = /(9\s*[:x\/]\s*16|dikey|portre)/i.test(soft) ? '9:16' : (/(1\s*[:x\/]\s*1|kare)/i.test(soft) ? '1:1' : '16:9');
     var duration = 3;
-    var lengthMatch = folded.match(/(\d+)\s*(?:saniye|sn)/);
+    var lengthMatch = folded.match(/(\d+)\s*(?:saniye|sn|dakika|dk)/);
     if (lengthMatch) {
       var wanted = Number(lengthMatch[1]);
-      duration = Math.max(3, Math.min(15, Math.round(wanted || 4)));
+      if (/(dakika|dk)\s*$/i.test(lengthMatch[0])) wanted *= 60;
+      duration = Math.max(3, Math.min(240, Math.round(wanted || 4)));
     }
     var camera = 'auto';
     if (/(orbit|etrafinda|etrafında|donen kamera|dönen kamera)/.test(folded)) camera = 'orbit';
@@ -4768,7 +4769,7 @@
     execute: execute
   };
 })(window.XSX = window.XSX || {});
-;
+
 /* ===== js/services/whatsapp.js ===== */
 ;/* XSX AI — WhatsApp Web bağlantısı ve kişiye mesaj gönderme */
 (function (XSX) {
@@ -8074,6 +8075,14 @@
   ];
   var POLL_MS = 4000;
   var DEADLINE_MS = 420000;
+  var MAX_CLIP = 15;
+  var MAX_TOTAL = 240;
+  var RENDER_QUALITY = {
+    '360p': { width: 640, height: 360, fps: 24, bitrate: 2200000 },
+    '720p': { width: 1280, height: 720, fps: 30, bitrate: 4500000 },
+    '1080p': { width: 1600, height: 900, fps: 30, bitrate: 7000000 },
+    '4k': { width: 1920, height: 1080, fps: 30, bitrate: 9000000 }
+  };
 
   var STYLES = {
     anime: {
@@ -8298,8 +8307,9 @@
   function interactionBody(model, prompt, options) {
     var ratio = options.ratio === '9:16' ? '9:16' : '16:9';
     var duration = Number(options.duration) || 4;
-    duration = Math.max(3, Math.min(15, Math.round(duration)));
+    duration = Math.max(3, Math.min(MAX_CLIP, Math.round(duration)));
     var quality = ['360p', '720p', '1080p', '4k'].indexOf(options.quality) !== -1 ? options.quality : '720p';
+    if (quality === '4k') quality = '1080p';
     return {
       model: model,
       input: withStyle(prompt, options.style, options.camera, options.avoid, options.dimension),
@@ -8519,6 +8529,7 @@
       return downloadVideo(payload.uri, token, onProgress);
     }).then(function (blob) {
       if (!blob || !blob.size) throw new Error('Video dosyası boş geldi.');
+      if (options.noSave) return { blob: blob, model: model };
       return posterFor(blob).then(function (poster) {
         return save(blob, {
           prompt: prompt, style: options.style, camera: options.camera, dimension: options.dimension, ratio: options.ratio,
@@ -8528,28 +8539,301 @@
     });
   }
 
+  function copyOptions(base, extra) {
+    var out = {};
+    Object.keys(base || {}).forEach(function (key) { out[key] = base[key]; });
+    Object.keys(extra || {}).forEach(function (key) { out[key] = extra[key]; });
+    return out;
+  }
+
+  function loadClip(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var video = document.createElement('video');
+      var done = false;
+      function fail(message) {
+        if (done) return;
+        done = true;
+        try { URL.revokeObjectURL(url); } catch (e) { /* yoksay */ }
+        reject(new Error(message));
+      }
+      video.src = url;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.muted = false;
+      video.onloadedmetadata = function () {
+        if (done) return;
+        done = true;
+        resolve({ video: video, url: url });
+      };
+      video.onerror = function () { fail('Bölüm videosu açılamadı.'); };
+      setTimeout(function () { fail('Bölüm videosu zamanında yüklenmedi.'); }, 20000);
+    });
+  }
+
+  function drawCover(ctx, w, h, video, clear) {
+    if (clear !== false) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#05060a';
+      ctx.fillRect(0, 0, w, h);
+    }
+    if (!video || !video.videoWidth) return;
+    var scale = Math.max(w / video.videoWidth, h / video.videoHeight);
+    var dw = video.videoWidth * scale;
+    var dh = video.videoHeight * scale;
+    try { ctx.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh); } catch (e) { /* kare hazır değil */ }
+  }
+
+  /* Uzun filmler 15'er saniyelik Omni bölümlerinden gerçek zamanlı olarak
+     tek bir kare akışına yeniden kaydedilir; blob birleştirme kullanılmaz. */
+  function stitchClips(clips, options, token) {
+    options = options || {};
+    var q = RENDER_QUALITY[options.quality] || RENDER_QUALITY['720p'];
+    var size = options.ratio === '9:16' ? [Math.round(q.width * 9 / 16), q.width]
+      : options.ratio === '1:1' ? [q.height, q.height] : [q.width, q.height];
+    var w = size[0], h = size[1];
+    var total = Math.max(3, Number(options.duration) || 240);
+    var canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext('2d');
+    var stream = canvas.captureStream(q.fps);
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ac = null;
+    var dest = null;
+    if (AC) {
+      try {
+        ac = new AC();
+        if (ac.state === 'suspended') ac.resume();
+        dest = ac.createMediaStreamDestination();
+        dest.stream.getAudioTracks().forEach(function (track) { stream.addTrack(track); });
+      } catch (e) { ac = null; dest = null; }
+    }
+    var mime = pickMime(stream.getAudioTracks().length > 0);
+    var recorder;
+    try {
+      recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: q.bitrate } : { videoBitsPerSecond: q.bitrate });
+    } catch (error) {
+      if (ac) ac.close();
+      return Promise.reject(new Error('Film kaydı başlatılamadı.'));
+    }
+    var chunks = [];
+    var finished = false;
+    var aborted = false;
+    var startAt = 0;
+    var videos = [];
+    var loading = {};
+    var FADE = 0.35;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (recorder.state !== 'inactive') recorder.stop();
+    }
+    function release(record) {
+      if (!record) return;
+      try { record.video.pause(); } catch (e) { /* yoksay */ }
+      try { record.video.removeAttribute('src'); record.video.load(); } catch (e) { /* yoksay */ }
+      try { URL.revokeObjectURL(record.url); } catch (e) { /* yoksay */ }
+    }
+    function loadAt(index) {
+      if (index < 0 || index >= clips.length) return null;
+      if (videos[index]) return videos[index];
+      if (loading[index]) return null;
+      loading[index] = true;
+      loadClip(clips[index].blob).then(function (record) {
+        videos[index] = record;
+        loading[index] = false;
+      }).catch(function () {
+        videos[index] = null;
+        loading[index] = false;
+      });
+      return null;
+    }
+
+    return new Promise(function (resolve, reject) {
+      recorder.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
+      recorder.onstop = function () {
+        stream.getTracks().forEach(function (track) { track.stop(); });
+        videos.forEach(release);
+        videos = [];
+        if (ac) ac.close();
+        if (aborted) {
+          var stop = new Error('Film kaydı durduruldu.');
+          stop.code = 'cancelled';
+          reject(stop);
+          return;
+        }
+        var type = (recorder.mimeType || mime || 'video/webm').split(';')[0];
+        var blob = new Blob(chunks, { type: type });
+        if (!blob.size) { reject(new Error('Film kaydı boş çıktı.')); return; }
+        resolve(blob);
+      };
+      if (token) {
+        var watch = setInterval(function () {
+          if (token.cancelled) { clearInterval(watch); aborted = true; finish(); }
+          else if (finished) clearInterval(watch);
+        }, 250);
+      }
+      drawCover(ctx, w, h, null);
+      recorder.start(250);
+      startAt = performance.now();
+      loadAt(0);
+      loadAt(1);
+
+      var index = -1;
+      var current = null;
+      var previous = null;
+      var previousGain = null;
+      var previousIndex = -1;
+      var switchAt = 0;
+
+      function releasePrevious() {
+        if (previous) {
+          release(previous);
+          if (previousIndex >= 0) videos[previousIndex] = null;
+          previous = null;
+          previousIndex = -1;
+        }
+        if (previousGain && ac) {
+          try { previousGain.disconnect(); } catch (e) { /* yoksay */ }
+          previousGain = null;
+        }
+      }
+      function step() {
+        if (finished) return;
+        var elapsed = (performance.now() - startAt) / 1000;
+        if (elapsed >= total) {
+          drawCover(ctx, w, h, current && current.video.readyState >= 2 ? current.video : null);
+          if (options.onProgress) options.onProgress('Son kare yazılıyor…');
+          setTimeout(finish, 220);
+          return;
+        }
+        var target = 0;
+        var cursor = 0;
+        for (var i = 0; i < clips.length; i++) {
+          var len = Math.min(clips[i].seconds || 15, total - cursor);
+          if (elapsed < cursor + len) { target = i; break; }
+          cursor += len;
+          target = i + 1;
+        }
+        if (target !== index) {
+          releasePrevious();
+          previous = current;
+          previousGain = current && current.gain ? current.gain : null;
+          previousIndex = index;
+          switchAt = elapsed;
+          if (previousGain) { try { previousGain.gain.value = 0; } catch (e) { /* yoksay */ } }
+          current = null;
+          index = target;
+          loadAt(index + 1);
+        }
+        var record = loadAt(index);
+        if (record && !current) {
+          var gain = null;
+          if (ac && dest) {
+            try {
+              var source = ac.createMediaElementSource(record.video);
+              gain = ac.createGain();
+              gain.gain.value = 1;
+              source.connect(gain);
+              gain.connect(dest);
+            } catch (e) { gain = null; }
+          }
+          record.gain = gain;
+          record.video.muted = !ac;
+          record.video.currentTime = 0;
+          var play = record.video.play();
+          if (play && play.catch) play.catch(function () { record.video.muted = true; record.video.play().catch(function () {}); });
+          current = record;
+        }
+        var alpha = previous ? Math.min(1, Math.max(0, (elapsed - switchAt) / FADE)) : 1;
+        drawCover(ctx, w, h, current && current.video.readyState >= 2 ? current.video : null);
+        if (previous && alpha < 1 && previous.video.readyState >= 2) {
+          ctx.save();
+          ctx.globalAlpha = 1 - alpha;
+          drawCover(ctx, w, h, previous.video, false);
+          ctx.restore();
+        }
+        if (previous && alpha >= 1) releasePrevious();
+        var m = Math.min(w, h);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,.55)';
+        ctx.fillRect(0, h - m * 0.1, w, m * 0.1);
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 ' + Math.round(m * 0.032) + 'px system-ui, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('XSX AI · Gemini Omni · Bölüm ' + Math.max(1, index + 1) + '/' + clips.length, m * 0.02, h - m * 0.035);
+        ctx.fillStyle = 'rgba(46,230,214,.95)';
+        ctx.fillRect(0, h - 3, w * Math.min(1, elapsed / total), 3);
+        ctx.restore();
+        if (options.onProgress) options.onProgress('Film kaydediliyor… %' + Math.round((elapsed / total) * 100) + ' (bölüm ' + Math.max(1, index + 1) + '/' + clips.length + ')');
+        setTimeout(step, 1000 / q.fps);
+      }
+      step();
+    });
+  }
+
   function generateAI(options) {
     options = options || {};
     var prompt = String(options.prompt || '').trim();
     if (!prompt) return Promise.reject(new Error('Video için bir sahne istemi yaz.'));
+    var total = Math.max(3, Math.min(MAX_TOTAL, Math.round(Number(options.duration) || 4)));
     var token = { cancelled: false };
     var lastError = null;
 
-    function tryModel(index) {
+    function tryModel(index, currentOptions) {
       if (index >= MODELS.length) {
         throw lastError || new Error('Bu anahtar video modeli döndürmedi.');
       }
       var model = MODELS[index];
-      return attempt(model, prompt, options, token, options.onProgress).catch(function (error) {
+      return attempt(model, prompt, currentOptions, token, currentOptions.onProgress).catch(function (error) {
         if (token.cancelled) throw error;
         if (error.code === 'quota' || error.code === 'permission' || error.code === 'auth' || error.code === 'cancelled' || error.code === 'timeout') throw error;
         lastError = error;
-        if (options.onProgress) options.onProgress(model + ' olmadı; sıradaki model deneniyor…');
-        return tryModel(index + 1);
+        if (currentOptions.onProgress) currentOptions.onProgress(model + ' olmadı; sıradaki model deneniyor…');
+        return tryModel(index + 1, currentOptions);
       });
     }
 
-    var task = tryModel(0);
+    var task;
+    if (total <= MAX_CLIP) {
+      task = tryModel(0, copyOptions(options, { duration: total }));
+    } else {
+      var count = Math.ceil(total / MAX_CLIP);
+      var per = Math.ceil(total / count);
+      var clips = [];
+      function next(index) {
+        if (index >= count) {
+          if (options.onProgress) options.onProgress('Bölümler hazır; film gerçek zamanlı kaydediliyor…');
+          return stitchClips(clips, copyOptions(options, { duration: total }), token).then(function (blob) {
+            return posterFor(blob).then(function (poster) {
+              return save(blob, {
+                prompt: prompt, style: options.style, camera: options.camera, dimension: options.dimension, ratio: options.ratio,
+                duration: total, quality: options.quality, source: 'ai', model: 'Gemini Omni · ' + count + ' bölüm', poster: poster
+              });
+            });
+          });
+        }
+        var segment = Math.min(per, total - index * per);
+        if (segment < 3) segment = 3;
+        var chapter = 'Bölüm ' + (index + 1) + '/' + count + ': ' + prompt;
+        var segmentOptions = copyOptions(options, {
+          duration: segment,
+          noSave: true,
+          avoid: (options.avoid ? String(options.avoid) + '; ' : '') + chapter + ', aynı karakter ve mekân, önceki bölümün hikâyesini sürdür',
+          onProgress: function (text) {
+            if (options.onProgress) options.onProgress('Bölüm ' + (index + 1) + '/' + count + ' · ' + text);
+          }
+        });
+        if (options.onProgress) options.onProgress('Bölüm ' + (index + 1) + '/' + count + ' (' + segment + ' sn) üretiliyor…');
+        return tryModel(0, segmentOptions).then(function (clip) {
+          clip.seconds = segment;
+          clips.push(clip);
+          return next(index + 1);
+        });
+      }
+      task = next(0);
+    }
     task.cancel = function () { token.cancelled = true; };
     return task;
   }
@@ -8715,10 +8999,11 @@
     };
   }
 
-  function canvasSize(ratio) {
-    if (ratio === '9:16') return [540, 960];
-    if (ratio === '1:1') return [720, 720];
-    return [960, 540];
+  function canvasSize(ratio, quality) {
+    var q = RENDER_QUALITY[quality] || RENDER_QUALITY['720p'];
+    if (ratio === '9:16') return [Math.round(q.width * 9 / 16), q.width];
+    if (ratio === '1:1') return [q.height, q.height];
+    return [q.width, q.height];
   }
 
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -9189,7 +9474,8 @@
     var ratio = options.ratio || '16:9';
     var duration = Math.max(3, Math.min(15, Math.round(Number(options.duration) || 4)));
     var dimension = DIMENSIONS[options.dimension] ? options.dimension : '2d';
-    var dims = canvasSize(ratio);
+    var renderQuality = RENDER_QUALITY[options.quality] || RENDER_QUALITY['720p'];
+    var dims = canvasSize(ratio, options.quality);
     var palette = PALETTES[options.style] || PALETTES.cinematic;
     var rand = seeded(prompt + '|' + ratio + '|' + (options.style || '') + '|' + duration);
     var soundOn = options.sound !== false;
@@ -9234,7 +9520,7 @@
         }
       }
       try {
-        canvasStream = canvas.captureStream(24);
+        canvasStream = canvas.captureStream(renderQuality.fps);
         stream = new MediaStream(canvasStream.getVideoTracks());
         if (soundOn) {
           sound = makeSoundtrack(duration, options.style, seeded(prompt + '|audio|' + (options.style || '') + '|' + duration));
@@ -9242,7 +9528,7 @@
         }
         recorder = new MediaRecorder(stream, {
           mimeType: mime,
-          videoBitsPerSecond: 3200000,
+          videoBitsPerSecond: renderQuality.bitrate,
           audioBitsPerSecond: sound ? 96000 : undefined
         });
       } catch (error) {
@@ -9279,7 +9565,7 @@
         try { poster = canvas.toDataURL('image/jpeg', 0.72); } catch (e) { poster = ''; }
         save(blob, {
           prompt: prompt, style: options.style, camera: options.camera, dimension: dimension, ratio: ratio,
-          duration: duration, quality: '720p', source: 'local',
+          duration: duration, quality: options.quality || '720p', source: 'local',
           model: dimension === '2d' ? 'yerel-animasyon' : 'yerel-' + dimension + '-animasyon', poster: poster
         }).then(resolve, reject);
       };
@@ -9337,10 +9623,13 @@
     save: save,
     styles: STYLES,
     cameras: CAMERAS,
-    dimensions: DIMENSIONS
+    dimensions: DIMENSIONS,
+    MAX_CLIP: MAX_CLIP,
+    MAX_TOTAL: MAX_TOTAL,
+    RENDER_QUALITY: RENDER_QUALITY
   };
 })(window.XSX = window.XSX || {});
-;
+
 /* ===== js/services/agent.js ===== */
 ;/* XSX AI — tam erişim ajanı: yerel araçları çalıştırır, yıkıcı işlemlerde onay ister */
 (function (XSX) {
@@ -20497,7 +20786,7 @@
         '<div><span class="label">Oran</span><div class="vs-chips" data-role="ratios">' +
           chips('ratio', [['16:9', '16:9'], ['9:16', '9:16'], ['1:1', '1:1']], ratio) + '</div></div>' +
         '<div><span class="label">Süre</span><div class="vs-chips" data-role="durations">' +
-          chips('duration', [['3', '3 sn'], ['4', '4 sn'], ['6', '6 sn'], ['8', '8 sn'], ['10', '10 sn'], ['12', '12 sn'], ['15', '15 sn']], String(duration)) + '</div></div>' +
+          chips('duration', [['3', '3 sn'], ['4', '4 sn'], ['6', '6 sn'], ['8', '8 sn'], ['10', '10 sn'], ['12', '12 sn'], ['15', '15 sn'], ['30', '30 sn · 2 bölüm'], ['60', '60 sn · 4 bölüm'], ['120', '2 dk · 8 bölüm'], ['240', '4 dk · 16 bölüm']], String(duration)) + '</div></div>' +
       '</div>' +
       '<div class="vd-split">' +
         '<div><span class="label">Çözünürlük</span><div class="vs-chips" data-role="qualities">' +
@@ -20518,6 +20807,7 @@
       '</div>' +
       '<p class="vs-note" data-role="key-note"></p>' +
       '<p class="vs-note"><strong>Ücretsiz video:</strong> 3 saniyelik, sesli, 720p klip cihazda üretilir; anahtar, internet ve kota gerekmez — sınırsız. Sahne gerçek Three.js 3D motorunda render edilir (4D\'de kamera geçişi ve boyut tüneli). Müzik ve efektler cihazda sentezlenir; AI değildir. <strong>AI video (Gemini Omni)</strong> ise 3–15 sn üretir ama ayrı ve çoğu zaman ücretli kotadan harcar; ücretsiz anahtarda 429 dönebilir. AI kotası dolarsa otomatik olarak ücretsiz 3 sn klibe düşülür.</p>' +
+      '<p class="vs-note"><strong>Uzun film (3.1):</strong> 30/60/120/240 sn seçenekleri Gemini Omni bölümlerini 15’er saniyede üretir ve tek filmde gerçek zamanlı birleştirir; 4 dakikalık film yaklaşık 4 dakika kayıt sürer. Çözünürlük seçimi yerel klibin çizim kalitesini ve bit hızını da belirler.</p>' +
       '</div>';
   }
 
@@ -20653,7 +20943,7 @@
           duration: duration, quality: quality,
           onProgress: function (text) { if (refs.status) refs.status.textContent = text; }
         })
-      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound });
+      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality });
     activeTask = task;
     task.then(function (record) {
       activeTask = null;
@@ -20675,7 +20965,7 @@
         setBusy(true, 'local');
         if (refs.status) refs.status.textContent = reason + ' — ücretsiz 3 sn klip render ediliyor…';
         var fallback = XSX.videos.generateLocal({
-          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound
+          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality
         });
         activeTask = fallback;
         fallback.then(function () {
@@ -20796,7 +21086,7 @@
         });
       }
       if (params.duration) {
-        duration = Math.max(3, Math.min(15, Number(params.duration) || 4));
+        duration = Math.max(3, Math.min(240, Number(params.duration) || 4));
         el.querySelectorAll('[data-duration]').forEach(function (node) {
           node.classList.toggle('is-on', Number(node.getAttribute('data-duration')) === duration);
         });
@@ -20806,7 +21096,7 @@
     }
   };
 })(window.XSX = window.XSX || {});
-;
+
 /* ===== js/workspaces/admin.js ===== */
 ;/* XSX AI V2 — yönetici konsolu */
 (function (XSX) {

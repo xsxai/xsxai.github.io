@@ -7,9 +7,37 @@
   var OMNI_MODELS = ['gemini-omni-1.2-flash', 'gemini-omni-1.1-flash'];
   var TTS_MODELS = ['gpt-4o-mini-tts', 'tts-1'];
   var POLL_MS = 3500;
-  var DEADLINE_MS = 600000;
+  var DEADLINE_MS = 3600000;
   var MAX_CLIP = 15;
+  var MAX_TOTAL = 240;
+  var QUALITY = {
+    mobil: { label: 'Mobil 720p', resolution: '720p', width: 960, height: 540, square: 720, fps: 24, bitrate: 3500000, grade: 'clean handheld-friendly framing, simple compositions, battery-friendly motion' },
+    sinema: { label: 'Sinema 1080p', resolution: '1080p', width: 1280, height: 720, square: 960, fps: 30, bitrate: 6500000, grade: 'anamorphic 2.39:1 composition, shallow depth of field, dramatic rim light, subtle film grain' },
+    ultra: { label: 'Ultra 1080p', resolution: '1080p', width: 1600, height: 900, square: 1080, fps: 30, bitrate: 9000000, grade: 'high-detail cinematic grade, volumetric light, precise lens bloom, rich contrast and clean shadows' }
+  };
   var $ = function (id) { return document.getElementById(id); };
+
+  function qualityOf(opts) {
+    return QUALITY[opts && opts.quality] || QUALITY.sinema;
+  }
+
+  function storyCount(seconds) {
+    var s = Number(seconds) || 8;
+    if (s >= 180) return 16;
+    if (s >= 120) return 12;
+    if (s >= 60) return 8;
+    if (s >= 40) return 6;
+    if (s >= 25) return 4;
+    if (s >= 12) return 3;
+    return 2;
+  }
+
+  function canvasSize(ratio, quality) {
+    var q = qualityOf(quality);
+    if (ratio === '9:16') return [Math.round(q.width * 9 / 16), q.width];
+    if (ratio === '1:1') return [q.square, q.square];
+    return [q.width, q.height];
+  }
 
   function S() { return window.XSXS; }
   function V() { return window.XSXV; }
@@ -178,6 +206,8 @@
     }
     parts.push('Scene: ' + clip(prompt, 900));
     parts.push(style);
+    parts.push('Cinematography: ' + qualityOf(opts).grade + '. Smooth motivated camera motion, stable subject tracking, physically consistent shadows, clean edges, no warping or flicker.');
+    if (opts.chapter) parts.push('Storyboard chapter: ' + clip(opts.chapter, 180) + '. Build a clear beginning, middle and payoff across the scene.');
     if (opts.continuity) parts.push('Continuity: ' + clip(opts.continuity, 500));
     parts.push('No on-screen text overlays, no captions, no subtitles, no watermark, no logo, no user interface, no borders.');
     return parts.join('\n');
@@ -192,7 +222,7 @@
       response_format: {
         type: 'video',
         aspect_ratio: ratio === '1:1' ? '16:9' : ratio,
-        resolution: opts.resolution === '1080p' ? '1080p' : '720p',
+        resolution: opts.resolution === '1080p' || qualityOf(opts).resolution === '1080p' ? '1080p' : '720p',
         duration: seconds + 's'
       }
     };
@@ -289,10 +319,17 @@
       'Bu sahneyi görünce beynim kısa devre yaptı, dürüst olayım.',
       'Herkes panik yapmasın; plan hâlâ ayakta.',
       'Sahne güzel, ama benim esprilerim daha güzel.',
-      'Tamam, bu kadar yeter. Beğendiysen videoyu kaydet, arkadaşına gönder.'
+      'Tamam, bu kadar yeter. Beğendiysen videoyu kaydet, arkadaşına gönder.',
+      'Sahne değişti ama hikâye aynı: ' + theme + ' etrafında dönüp duruyoruz.',
+      'İkinci perde başladı; kamera biraz daha yakınlaşsın.',
+      'Bu bölümde her şey biraz daha büyük ve biraz daha çılgın.',
+      'Nabzı biraz düşürelim; son vuruşa hazırlanıyoruz.',
+      'Son sahne: karakter kameraya bakıp şunu der: görüşmek üzere.'
     ];
-    var count = seconds >= 40 ? 6 : seconds >= 25 ? 4 : seconds >= 12 ? 3 : 2;
-    return pool.slice(0, count);
+    var count = storyCount(seconds);
+    var out = [];
+    for (var i = 0; i < count; i++) out.push(pool[i % pool.length]);
+    return out;
   }
 
   function parseJSON(text) {
@@ -308,7 +345,7 @@
 
   function openAIScript(prompt, seconds, opts) {
     opts = opts || {};
-    var count = seconds >= 40 ? 6 : seconds >= 25 ? 4 : seconds >= 12 ? 3 : 2;
+    var count = storyCount(seconds);
     var fallback = {
       baslik: clip(prompt, 48) || 'Nova ile 45 saniye',
       replikler: localLines(prompt, seconds),
@@ -318,13 +355,14 @@
     var system = 'Sen XSX AI Nova için kısa video senaristisin. Türkçe, doğal, esprili ve meme enerjili replikler yazarsın. ' +
       'Yanıtını SADECE geçerli JSON olarak ver: {"baslik":"kısa başlık","replikler":["..."],"sahneler":["..."]}. ' +
       'replikler ve sahneler aynı uzunlukta olmalı. Her replik 5-9 saniyede okunacak kadar kısa olmalı. ' +
-      'Replikler bir karakterin kameraya doğrudan konuşması gibi, samimi ve komik olsun. Hakaret, nefret söylemi, cinsellik, tehdit veya gerçek kişi taklidi yok.';
+      'Replikler bir karakterin kameraya doğrudan konuşması gibi, samimi ve komik olsun. Hakaret, nefret söylemi, cinsellik, tehdit veya gerçek kişi taklidi yok. ' +
+      'Uzun kurgularda sahneler birbirini izleyen bölümler gibi ilerlesin; aynı karakter ve mekân korunsun, tekrar etme.';
     var user = 'Konu: ' + prompt + '\nSüre: ' + seconds + ' saniye\nReplik sayısı: ' + count + '\nSahneleri de aynı sayıda yaz.';
     return S().generate({
       system: system,
       contents: [{ role: 'user', parts: [{ text: user }] }],
       temperature: 0.9,
-      maxTokens: 900,
+      maxTokens: count > 8 ? 2600 : 900,
       signal: opts.signal
     }).then(function (res) {
       var parsed = parseJSON(res.text);
@@ -482,7 +520,8 @@
     if (!provider) {
       return Promise.resolve({ buffer: null, provider: '', lines: estimateLines(lines, seconds), note: 'Ses için Gemini veya OpenAI anahtarı yok; video altyazılı ve sessiz olacak.' });
     }
-    var speechLines = lines.slice(0, 8).map(function (line) { return clip(line, 420); }).filter(Boolean);
+    var voiceCap = seconds >= 120 ? 16 : seconds >= 60 ? 12 : 8;
+    var speechLines = lines.slice(0, voiceCap).map(function (line) { return clip(line, 420); }).filter(Boolean);
     if (!speechLines.length) speechLines = ['XSX AI'];
     function tts(text) { return provider === 'openai' ? openAITTS(text, opts) : geminiTTS(text, opts); }
     var buffers = [];
@@ -646,12 +685,19 @@
   function drawStitchFrame(ctx, w, h, video, elapsed, opts) {
     ctx.fillStyle = '#05060a';
     ctx.fillRect(0, 0, w, h);
-    if (video && video.videoWidth) {
-      var vw = video.videoWidth, vh = video.videoHeight;
+    var layers = [];
+    if (opts.prevVideo && opts.prevVideo.videoWidth) layers.push({ video: opts.prevVideo, alpha: 1 - (typeof opts.fade === 'number' ? opts.fade : 1) });
+    if (video && video.videoWidth) layers.push({ video: video, alpha: opts.prevVideo ? (typeof opts.fade === 'number' ? opts.fade : 1) : 1 });
+    layers.forEach(function (layer) {
+      if (layer.alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = layer.alpha;
+      var vw = layer.video.videoWidth, vh = layer.video.videoHeight;
       var scale = Math.max(w / vw, h / vh);
       var dw = vw * scale, dh = vh * scale;
-      ctx.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    }
+      ctx.drawImage(layer.video, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      ctx.restore();
+    });
     if (window.XSXVFX) {
       window.XSXVFX.apply(ctx, w, h, elapsed, opts.seconds || 45, {
         fx: opts.fx, level: opts.fxLevel, seed: 23
@@ -688,12 +734,13 @@
   function stitch(clips, opts) {
     opts = opts || {};
     if (!clips.length) return Promise.reject(new Error('Birleştirilecek video klipi yok.'));
-    var size = opts.ratio === '9:16' ? [720, 1280] : opts.ratio === '1:1' ? [960, 960] : [1280, 720];
+    var q = qualityOf(opts);
+    var size = canvasSize(opts.ratio, opts);
     var w = size[0], h = size[1];
     var canvas = document.createElement('canvas');
     canvas.width = w; canvas.height = h;
     var ctx = canvas.getContext('2d');
-    var stream = canvas.captureStream(30);
+    var stream = canvas.captureStream(q.fps);
     var AC = window.AudioContext || window.webkitAudioContext;
     var ac = null;
     var dest = null;
@@ -715,7 +762,7 @@
     var mime = pickMime(withAudio);
     var recorder;
     try {
-      recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : { videoBitsPerSecond: 5000000 });
+      recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: q.bitrate } : { videoBitsPerSecond: q.bitrate });
     } catch (e) {
       if (ac) ac.close();
       return Promise.reject(new Error('Tarayıcı video kaydını başlatamadı.'));
@@ -748,50 +795,68 @@
         var type = (recorder.mimeType || mime || 'video/webm').split(';')[0];
         var blob = new Blob(chunks, { type: type });
         if (!blob.size) { reject(new Error('Video kaydı boş çıktı.')); return; }
-        resolve({ blob: blob, mime: type, ext: /mp4/.test(type) ? 'mp4' : 'webm', width: w, height: h, seconds: total, audio: withAudio, canvas: canvas, fx: opts.fx || 'sinema', fxLevel: typeof opts.fxLevel === 'number' ? opts.fxLevel : 70 });
+        resolve({ blob: blob, mime: type, ext: /mp4/.test(type) ? 'mp4' : 'webm', width: w, height: h, seconds: total, audio: withAudio, canvas: canvas, fx: opts.fx || 'sinema', fxLevel: typeof opts.fxLevel === 'number' ? opts.fxLevel : 70, quality: opts.quality || 'sinema', fps: q.fps });
       };
       if (opts.signal) opts.signal.addEventListener('abort', function () { aborted = true; finish(); });
 
+      /* Uzun kurgularda 16 klip birden bellekte tutulmaz: yalnızca oynatılan
+         ve bir sonraki klip yüklenir. Böylece 4 dakikalık film telefonlarda
+         da çalışır. Geçişlerde kısa çapraz erime uygulanır. */
       var videos = [];
-      var loaded = 0;
-      function loadAll() {
-        return Promise.all(clips.map(function (item) {
-          return loadVideo(item.blob).then(function (record) {
-            videos.push(record);
-            loaded++;
-            if (opts.onProgress) opts.onProgress('Klip ' + loaded + '/' + clips.length + ' hazır');
-          }).catch(function () {
-            videos.push(null);
-          });
-        }));
+      var loading = {};
+      var FADE = 0.42;
+      function loadAt(index) {
+        if (index < 0 || index >= clips.length) return null;
+        if (videos[index]) return videos[index];
+        if (loading[index]) return null;
+        loading[index] = true;
+        loadVideo(clips[index].blob).then(function (record) {
+          videos[index] = record;
+          loading[index] = false;
+          if (opts.onProgress && index === 0) opts.onProgress('Klip 1/' + clips.length + ' hazır');
+        }).catch(function () {
+          videos[index] = null;
+          loading[index] = false;
+        });
+        return null;
       }
-
       function playAll() {
-        return loadAll().then(function () {
+        return Promise.resolve().then(function () {
           recorder.start(250);
           startAt = performance.now();
           if (voiceSource) voiceSource.start(ac.currentTime + 0.12);
+          loadAt(0);
+          loadAt(1);
           var elapsed = 0;
-          var index = 0;
+          var index = -1;
           var current = null;
           var currentGain = null;
-          function cleanupCurrent() {
-            if (current) {
-              try { current.video.pause(); } catch (e) { /* yoksay */ }
-              try { current.video.removeAttribute('src'); current.video.load(); } catch (e) { /* yoksay */ }
-              URL.revokeObjectURL(current.url);
-              current = null;
+          var previous = null;
+          var previousGain = null;
+          var previousIndex = -1;
+          var switchAt = 0;
+
+          function releasePrevious() {
+            if (previous) {
+              try { previous.video.pause(); } catch (e) { /* yoksay */ }
+              try { previous.video.removeAttribute('src'); previous.video.load(); } catch (e) { /* yoksay */ }
+              try { URL.revokeObjectURL(previous.url); } catch (e) { /* yoksay */ }
+              if (previousIndex >= 0) videos[previousIndex] = null;
+              previous = null;
+              previousIndex = -1;
             }
-            if (currentGain && ac) {
-              try { currentGain.disconnect(); } catch (e) { /* yoksay */ }
-              currentGain = null;
+            if (previousGain && ac) {
+              try { previousGain.disconnect(); } catch (e) { /* yoksay */ }
+              previousGain = null;
             }
           }
+
           function step() {
             if (finished) return;
             elapsed = (performance.now() - startAt) / 1000;
             if (elapsed >= total) {
-              drawStitchFrame(ctx, w, h, current && current.video, total, { lines: opts.lines, title: opts.title, meme: opts.meme, seconds: total, fx: opts.fx, fxLevel: opts.fxLevel });
+              var lastOpts = { lines: opts.lines, title: opts.title, meme: opts.meme, seconds: total, fx: opts.fx, fxLevel: opts.fxLevel };
+              drawStitchFrame(ctx, w, h, current && current.video.readyState >= 2 ? current.video : null, total, lastOpts);
               if (opts.onProgress) opts.onProgress('Son kare yazılıyor…', 1);
               setTimeout(finish, 250);
               return;
@@ -805,11 +870,20 @@
               targetIndex = i + 1;
             }
             if (targetIndex !== index) {
-              cleanupCurrent();
+              releasePrevious();
+              previous = current;
+              previousGain = currentGain;
+              previousIndex = index;
+              switchAt = elapsed;
+              if (previousGain) { try { previousGain.gain.value = 0; } catch (e) { /* yoksay */ } }
+              current = null;
+              currentGain = null;
               index = targetIndex;
+              loadAt(index + 1);
             }
-            if (index < clips.length && !current && videos[index]) {
-              current = videos[index];
+            var record = loadAt(index);
+            if (record && !current) {
+              current = record;
               if (ac && dest) {
                 try {
                   var source = ac.createMediaElementSource(current.video);
@@ -824,13 +898,18 @@
               var play = current.video.play();
               if (play && play.catch) play.catch(function () { current.video.muted = true; current.video.play().catch(function () {}); });
             }
-            if (current && current.video.readyState >= 2) {
-              drawStitchFrame(ctx, w, h, current.video, elapsed, { lines: opts.lines, title: opts.title, meme: opts.meme, seconds: total, fx: opts.fx, fxLevel: opts.fxLevel });
-            } else {
-              drawStitchFrame(ctx, w, h, null, elapsed, { lines: opts.lines, title: opts.title, meme: opts.meme, seconds: total, fx: opts.fx, fxLevel: opts.fxLevel });
-            }
+            var alpha = previous ? Math.min(1, Math.max(0, (elapsed - switchAt) / FADE)) : 1;
+            var sourceVideo = current && current.video.readyState >= 2 ? current.video : null;
+            if (!sourceVideo && previous && previous.video.readyState >= 2) sourceVideo = previous.video;
+            drawStitchFrame(ctx, w, h, sourceVideo, elapsed, {
+              lines: opts.lines, title: opts.title, meme: opts.meme, seconds: total,
+              fx: opts.fx, fxLevel: opts.fxLevel,
+              prevVideo: previous && alpha < 1 && previous.video.readyState >= 2 ? previous.video : null,
+              fade: previous ? alpha : 1
+            });
+            if (previous && alpha >= 1) releasePrevious();
             if (opts.onProgress) opts.onProgress('Kurgu kaydediliyor… %' + Math.round((elapsed / total) * 100), elapsed / total);
-            setTimeout(step, 1000 / 30);
+            setTimeout(step, 1000 / q.fps);
           }
           step();
         });
@@ -859,7 +938,7 @@
       voiceBuffer: opts.voiceBuffer || null,
       title: opts.title || '',
       version: '3.1',
-      fx: opts.fx, fxLevel: opts.fxLevel,
+      fx: opts.fx, fxLevel: opts.fxLevel, quality: opts.quality,
       signal: opts.signal,
       onStage: function (name, detail) {
         if (opts.onProgress) {
@@ -878,7 +957,7 @@
 
   function generateGemini(prompt, opts) {
     opts = opts || {};
-    var seconds = Math.max(3, Math.min(45, Number(opts.seconds) || 8));
+    var seconds = Math.max(3, Math.min(MAX_TOTAL, Number(opts.seconds) || 8));
     var count = Math.max(1, Math.ceil(seconds / MAX_CLIP));
     var per = Math.min(MAX_CLIP, Math.ceil(seconds / count));
     var script = opts.script || null;
@@ -890,7 +969,7 @@
           return stitch(clips, {
             ratio: opts.ratio, seconds: seconds, title: story.title, lines: opts.captions !== false ? estimateLines(story.lines, seconds) : null,
             meme: !!opts.meme, clipAudio: 0.9, signal: opts.signal,
-            fx: opts.fx, fxLevel: opts.fxLevel,
+            fx: opts.fx, fxLevel: opts.fxLevel, quality: opts.quality,
             onProgress: function (detail, pct) { if (opts.onProgress) opts.onProgress(detail, 0.8 + (pct || 0) * 0.2); }
           }).then(function (out) {
             out.engine = 'gemini';
@@ -913,6 +992,9 @@
           meme: !!opts.meme,
           dialogue: opts.character !== false ? line : '',
           continuity: index === 0 ? 'Opening shot. Establish the character and location.' : 'Same character, same outfit, same location, continuous time of day. Continue seamlessly from the previous shot.',
+          chapter: 'Bölüm ' + (index + 1) + '/' + count + ': ' + (story.scenes[index % story.scenes.length] || prompt),
+          quality: opts.quality,
+          deadline: 300000,
           signal: opts.signal,
           onProgress: function (detail) { if (opts.onProgress) opts.onProgress(detail, 0.05 + (index / count) * 0.75); }
         }).then(function (result) {
@@ -936,12 +1018,12 @@
 
   function generateOpenAI45(prompt, opts) {
     opts = opts || {};
-    var seconds = Math.max(8, Math.min(45, Number(opts.seconds) || 45));
+    var seconds = Math.max(8, Math.min(MAX_TOTAL, Number(opts.seconds) || 45));
     var notes = [];
     return openAIScript(prompt, seconds, opts).then(function (story) {
       return buildVoice(story.lines, { seconds: seconds, signal: opts.signal, voice: opts.voice }).then(function (voice) {
         if (voice.note) notes.push(voice.note);
-        var finalSeconds = Math.max(seconds, Math.min(60, Math.ceil((voice.buffer ? voice.buffer.duration : 0) + 0.4)));
+        var finalSeconds = Math.max(seconds, Math.min(MAX_TOTAL, Math.ceil((voice.buffer ? voice.buffer.duration : 0) + 0.4)));
         if (finalSeconds > seconds + 1) notes.push('Seslendirme ' + finalSeconds + ' saniye sürdü; kurgu konuşma bitmeden kesilmedi.');
         var canGemini = !!keyFor('google');
         if (canGemini) {
@@ -953,7 +1035,7 @@
               return stitch(clips, {
                 ratio: opts.ratio, seconds: finalSeconds, title: story.title, lines: voice.lines,
                 meme: !!opts.meme, clipAudio: 0.16, voiceBuffer: voice.buffer, signal: opts.signal,
-                fx: opts.fx, fxLevel: opts.fxLevel,
+                fx: opts.fx, fxLevel: opts.fxLevel, quality: opts.quality,
                 onProgress: function (detail, pct) { if (opts.onProgress) opts.onProgress(detail, 0.78 + (pct || 0) * 0.22); }
               }).then(function (out) {
                 out.engine = 'openai45';
@@ -979,6 +1061,9 @@
               dialogue: '',
               ambientOnly: true,
               continuity: index === 0 ? 'Opening shot. Establish the character and location.' : 'Same character, same outfit, same location. Continue seamlessly from the previous shot.',
+              chapter: 'Bölüm ' + (index + 1) + '/' + count + ': ' + (story.scenes[index % story.scenes.length] || prompt),
+              quality: opts.quality,
+              deadline: 300000,
               signal: opts.signal,
               onProgress: function (detail) { if (opts.onProgress) opts.onProgress(detail, 0.12 + (index / count) * 0.64); }
             }).then(function (result) {
@@ -1010,7 +1095,7 @@
             lines: voice.lines,
             voiceBuffer: voice.buffer,
             title: story.title,
-            fx: opts.fx, fxLevel: opts.fxLevel,
+            fx: opts.fx, fxLevel: opts.fxLevel, quality: opts.quality,
             signal: opts.signal,
             onProgress: opts.onProgress
           }).then(function (out) {
@@ -1053,7 +1138,7 @@
         ? Promise.resolve({ buffer: opts.voiceBuffer, provider: '', lines: estimateLines(lines, opts.seconds) })
         : buildVoice(lines, { seconds: opts.seconds || 8, signal: opts.signal, voice: opts.voice });
       return voicePromise.then(function (voice) {
-        var finalSeconds = Math.max(opts.seconds || 8, Math.min(60, Math.ceil((voice.buffer ? voice.buffer.duration : 0) + 0.4)));
+        var finalSeconds = Math.max(opts.seconds || 8, Math.min(MAX_TOTAL, Math.ceil((voice.buffer ? voice.buffer.duration : 0) + 0.4)));
         return localGenerate(prompt, {
           ratio: opts.ratio,
           seconds: finalSeconds,
@@ -1064,7 +1149,7 @@
           lines: voice.lines,
           voiceBuffer: voice.buffer,
           title: opts.title || clip(prompt, 48),
-          fx: opts.fx, fxLevel: opts.fxLevel,
+          fx: opts.fx, fxLevel: opts.fxLevel, quality: opts.quality,
           signal: opts.signal,
           onProgress: opts.onProgress
         }).then(function (out) {
@@ -1140,6 +1225,10 @@
     available: available,
     geminiClip: geminiClip,
     OMNI_MODELS: OMNI_MODELS,
+    MAX_CLIP: MAX_CLIP,
+    MAX_TOTAL: MAX_TOTAL,
+    QUALITY: QUALITY,
+    storyCount: storyCount,
     estimateLines: estimateLines
   };
 })();

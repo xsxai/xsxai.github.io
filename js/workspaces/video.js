@@ -55,7 +55,7 @@
         '<div><span class="label">Oran</span><div class="vs-chips" data-role="ratios">' +
           chips('ratio', [['16:9', '16:9'], ['9:16', '9:16'], ['1:1', '1:1']], ratio) + '</div></div>' +
         '<div><span class="label">Süre</span><div class="vs-chips" data-role="durations">' +
-          chips('duration', [['3', '3 sn'], ['4', '4 sn'], ['6', '6 sn'], ['8', '8 sn'], ['10', '10 sn'], ['12', '12 sn'], ['15', '15 sn']], String(duration)) + '</div></div>' +
+          chips('duration', [['3', '3 sn'], ['4', '4 sn'], ['6', '6 sn'], ['8', '8 sn'], ['10', '10 sn'], ['12', '12 sn'], ['15', '15 sn'], ['30', '30 sn · 2 bölüm'], ['60', '60 sn · 4 bölüm'], ['120', '2 dk · 8 bölüm'], ['240', '4 dk · 16 bölüm']], String(duration)) + '</div></div>' +
       '</div>' +
       '<div class="vd-split">' +
         '<div><span class="label">Çözünürlük</span><div class="vs-chips" data-role="qualities">' +
@@ -76,6 +76,7 @@
       '</div>' +
       '<p class="vs-note" data-role="key-note"></p>' +
       '<p class="vs-note"><strong>Ücretsiz video:</strong> 3 saniyelik, sesli, 720p klip cihazda üretilir; anahtar, internet ve kota gerekmez — sınırsız. Sahne gerçek Three.js 3D motorunda render edilir (4D\'de kamera geçişi ve boyut tüneli). Müzik ve efektler cihazda sentezlenir; AI değildir. <strong>AI video (Gemini Omni)</strong> ise 3–15 sn üretir ama ayrı ve çoğu zaman ücretli kotadan harcar; ücretsiz anahtarda 429 dönebilir. AI kotası dolarsa otomatik olarak ücretsiz 3 sn klibe düşülür.</p>' +
+      '<p class="vs-note"><strong>Uzun film (3.1):</strong> 30/60/120/240 sn seçenekleri Gemini Omni bölümlerini 15’er saniyede üretir ve tek filmde gerçek zamanlı birleştirir; 4 dakikalık film yaklaşık 4 dakika kayıt sürer. Çözünürlük seçimi yerel klibin çizim kalitesini ve bit hızını da belirler.</p>' +
       '</div>';
   }
 
@@ -211,7 +212,7 @@
           duration: duration, quality: quality,
           onProgress: function (text) { if (refs.status) refs.status.textContent = text; }
         })
-      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound });
+      : XSX.videos.generateLocal({ prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality });
     activeTask = task;
     task.then(function (record) {
       activeTask = null;
@@ -233,7 +234,7 @@
         setBusy(true, 'local');
         if (refs.status) refs.status.textContent = reason + ' — ücretsiz 3 sn klip render ediliyor…';
         var fallback = XSX.videos.generateLocal({
-          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound
+          prompt: prompt, style: style, camera: camera, dimension: dimension, ratio: useRatio, duration: 3, sound: sound, quality: quality
         });
         activeTask = fallback;
         fallback.then(function () {
@@ -354,7 +355,7 @@
         });
       }
       if (params.duration) {
-        duration = Math.max(3, Math.min(15, Number(params.duration) || 4));
+        duration = Math.max(3, Math.min(240, Number(params.duration) || 4));
         el.querySelectorAll('[data-duration]').forEach(function (node) {
           node.classList.toggle('is-on', Number(node.getAttribute('data-duration')) === duration);
         });
