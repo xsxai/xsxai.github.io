@@ -13,15 +13,6 @@ a { color: inherit; }
 .version-access button, .version-speak { border: 1px solid currentColor; border-radius: 5px; color: inherit; background: transparent; padding: 5px 9px; font: inherit; font-size: 12px; }
 .version-access [role="status"] { max-width: 100%; overflow-wrap: anywhere; }
 .version-access button[aria-pressed="true"] { background: rgba(127, 127, 127, .25); }
-.version-access a.vr-link { margin-left: 0; border: 1px solid #ff2d55; border-radius: 5px; padding: 5px 9px; color: #ff6b81; text-decoration: none; font-weight: 700; }
-.version-access a.vr-link:hover { background: rgba(255, 45, 85, .16); }
-.version-access .vr-download-btn { margin-left: 0; border: 1px solid #ff2d55; border-radius: 5px; padding: 5px 9px; background: rgba(255,45,85,.18); color: #ffb3c2; font-weight: 700; }
-.version-access .vr-download-btn:hover { background: rgba(255,45,85,.32); }
-.rail .rail-vr { text-decoration: none; color: inherit; }
-.rail .rail-vr:hover, .rail .rail-vr:focus-visible { color: #ff2d55; }
-.m-vr { display: inline-block; margin-top: 8px; color: #ffb3c2; font-size: 13px; font-weight: 600; text-decoration: none; }
-.nova-tools .tool-vr { display: block; text-decoration: none; padding: 11px 12px; border: 1px dashed rgba(255,45,85,.55); border-radius: 12px; background: rgba(255,45,85,.07); color: inherit; font-size: 13px; }
-.nova-tools .tool-vr small { display: block; opacity: .7; margin-top: 3px; font-size: 11px; }
 
 /* Markdown — renkler sürüm temasından gelir */
 .md p { margin: 0 0 .7em; }

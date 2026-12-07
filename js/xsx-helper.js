@@ -5,10 +5,9 @@
 
   var isGithub = /xsxai\.github\.io$/i.test(location.hostname);
   var STORAGE = 'xsx.settings.v1';
-  var VR_BLOCK = 'VR yalnızca Google/Qoder sitesinde açılır; bu arşivde sürüm dosyaları ve indirmeler bulunur.';
   var LINKS = {
     google: 'https://aistudio.google.com/apikey',
-    openai: 'https://platform.openai.com/api-keys'
+    google: 'https://aistudio.google.com/apikey'
   };
 
   var VERSIONS = [
@@ -37,7 +36,7 @@
   function keyFor(provider) {
     if (window.XSXS && XSXS.keyFor) return XSXS.keyFor(provider) || '';
     var s = readSettings();
-    return s[provider === 'openai' ? 'openaiApiKey' : 'geminiApiKey'] || '';
+    return s.geminiApiKey || '';
   }
   function saveKey(provider, raw) {
     var key = String(raw || '').trim();
@@ -49,7 +48,7 @@
       var s = readSettings();
       s.apiKeyMigrated = true;
       s.apiProvider = provider;
-      s[provider === 'openai' ? 'openaiApiKey' : 'geminiApiKey'] = key;
+      s.geminiApiKey = key;
       s.apiKey = key;
       if (!writeSettings(s)) return 'Tarayıcı depolaması kapalı; anahtar kaydedilemedi.';
     }
@@ -203,7 +202,7 @@
       '</div>',
       '<div data-panel="key" hidden>',
       '<p>BYOK: Google veya OpenAI anahtarını yalnızca sen girersin. XSXAI adına paylaşılan veya üretilen gerçek API anahtarı yoktur.</p>',
-      '<select id="xsx-helper-provider"><option value="xsx">XSX KEY · ücretsiz yerel profil</option><option value="google" selected>Google Gemini</option><option value="openai">OpenAI</option></select>',
+      '<select id="xsx-helper-provider"><option value="xsx">XSX KEY · ücretsiz yerel profil</option><option value="google" selected>Google Gemini</option></select>',
       '<p class="xsx-hint" id="xsx-helper-xsx-note" hidden>XSX KEY, girdiğin isimden ve bu cihazdaki rastgele tuzdan üretilir. API erişimi vermez; Gemini/OpenAI için resmî anahtar gerekir.</p>',
       '<input id="xsx-helper-key" type="password" autocomplete="off" placeholder="Kendi anahtarını yapıştır" />',
       '<input id="xsx-helper-xsx-result" class="xsx-token" type="text" readonly hidden aria-label="Oluşturulan XSX KEY" />',
@@ -298,10 +297,6 @@
 
   function applyAction(action, target, status) {
     if (action === 'url') {
-      if (isGithub && /vr\.html/i.test(target)) {
-        setStatus(status, VR_BLOCK);
-        return;
-      }
       location.href = target;
     } else if (action === 'hash') {
       location.hash = target;
@@ -323,11 +318,6 @@
   function propose(label, action, target, holder, status, mode) {
     holder = holder || $('xsx-helper-proposal');
     status = status || $('xsx-helper-status');
-    if (isGithub && action === 'url' && /vr\.html/i.test(target)) {
-      setStatus(status, VR_BLOCK);
-      if (holder) holder.hidden = true;
-      return;
-    }
     if (!holder) return;
     holder.hidden = false;
     holder.textContent = '';
@@ -350,7 +340,7 @@
   var SYSTEM = [
     'Sen XSX AI yardımcısın. Kullanıcı talimatını yalnızca izinli işlemlere eşleştir.',
     'JSON yanıt ver: {"action":"url|hash|key","target":"..."}',
-    'İzinli URL hedefleri: surum/1-0.html, surum/2-0.html, surum/2-1.html, surum/2-2.html, surum/2-3.html, app.html, surum/3-0.html, surum/3-1.html, surumler.html, index.html, vr.html.',
+    'İzinli URL hedefleri: surum/1-0.html, surum/2-0.html, surum/2-1.html, surum/2-2.html, surum/2-3.html, app.html, surum/3-0.html, surum/3-1.html, surumler.html, index.html.',
     'İzinli hash hedefi: #indirmeler. Anahtar isteğinde action=key.',
     'XSX KEY isteğinde action=key ve target="xsx"; bu yalnızca yerel profil etiketidir, gerçek API anahtarı değildir.',
     'Başka dosya, komut, gerçek anahtar üretimi veya izin dışı eylem önerme. Emin değilsen action="none" de.'
@@ -403,7 +393,6 @@
       var target = String(decision.target || '').replace(/^\.?\//, '');
       var found = null;
       VERSIONS.forEach(function (v) { if (v.url === target) found = v; });
-      if (target === 'vr.html') return { label: 'VR sayfasını aç', action: 'url', target: 'vr.html' };
       if (target === 'surumler.html') return { label: 'Sürümler listesini aç', action: 'url', target: 'surumler.html' };
       if (target === 'index.html') return { label: 'Ana sayfayı aç', action: 'url', target: 'index.html' };
       if (found) return { label: found.label + ' sayfasını aç', action: 'url', target: found.url };
@@ -417,16 +406,12 @@
       propose('XSX KEY oluştur', 'key', 'xsx', holder, status, mode);
       return;
     }
-    if (/anahtar|key|api|gemini|openai/i.test(q)) {
+    if (/anahtar|key|api|gemini/i.test(q)) {
       propose('Anahtar kurulum panelini aç', 'key', '', holder, status, mode);
       return;
     }
     if (/indir|download|zip|exe|dosya/i.test(q)) {
       propose('İndirme merkezine git', 'hash', '#indirmeler', holder, status, mode);
-      return;
-    }
-    if (/vr|quest|sinema|webxr/i.test(q)) {
-      propose('VR sayfasını aç', 'url', 'vr.html', holder, status, mode);
       return;
     }
     if (/sürüm|surum|liste/i.test(q)) {

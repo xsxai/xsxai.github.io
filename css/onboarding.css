@@ -174,8 +174,7 @@
 
 html[data-platform="windows"] .device-card:not([data-device="windows"]),
 html[data-platform="android"] .device-card:not([data-device="android"]),
-html[data-platform="ios"] .device-card:not([data-device="ios"]),
-html[data-platform="vr"] .device-card:not([data-device="vr"]) { opacity: .48; }
+html[data-platform="ios"] .device-card:not([data-device="ios"]) { opacity: .48; }
 html[data-platform] .device-card.is-current { opacity: 1; outline: 1px solid rgba(46, 230, 214, .55); }
 
 @media (max-width: 620px) {

@@ -75,12 +75,12 @@
 
   function providerStatus() {
     var pref = S.providerPreference();
-    var active = pref === 'auto' ? (S.hasProviderKey('openai') ? 'OPENAI' : S.hasProviderKey('google') ? 'GEMINI' : 'YOK') : up(pref);
+    var active = pref === 'auto' ? (S.hasProviderKey('google') ? 'GEMINI' : 'YOK') : up(pref);
     row('YAPAY ZEKA DURUMU:', 't-sys');
     row('  GEMINI ........ ' + (S.hasProviderKey('google') ? 'KAYITLI' : 'YOK'), 't-sys');
-    row('  OPENAI ........ ' + (S.hasProviderKey('openai') ? 'KAYITLI' : 'YOK'), 't-sys');
+    row('  GEMINI ........ ' + (S.hasProviderKey('google') ? 'KAYITLI' : 'YOK'), 't-sys');
     row('  AKTİF ......... ' + active, 't-sys');
-    row('DEĞİŞTİRMEK İÇİN ÜSTTEKİ GEMINI / OPENAI DÜĞMELERİNİ KULLAN.', 't-sys');
+    row('DEĞİŞTİRMEK İÇİN ÜSTTEKİ GEMINI DÜĞMÉNİ KULLAN.', 't-sys');
   }
 
   function esc(text) {

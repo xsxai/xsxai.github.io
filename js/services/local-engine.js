@@ -335,8 +335,8 @@
         label: english(ctx) ? 'Open API settings' : 'API ayarlarını aç',
         manual: true
       }, {
-        type: 'open', url: 'https://platform.openai.com/api-keys',
-        label: english(ctx) ? 'Get an OpenAI key' : 'OpenAI anahtarı al',
+        type: 'open', url: 'https://aistudio.google.com/apikey',
+        label: english(ctx) ? 'Get a Gemini key' : 'Gemini anahtarı al',
         manual: true
       }, {
         type: 'open', url: 'https://aistudio.google.com/api-keys',

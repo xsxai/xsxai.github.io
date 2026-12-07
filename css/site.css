@@ -323,8 +323,6 @@ html.nav-lock { overflow: hidden; }
   min-height: 76px;
 }
 .btn-download:hover { transform: translate(-3px, -3px); box-shadow: 12px 12px 0 var(--yellow); }
-.btn-download-vr { background: #7a5cff; box-shadow: 9px 9px 0 #2ee6d6; }
-.btn-download-vr:hover { box-shadow: 12px 12px 0 #2ee6d6; }
 .btn-download-phone { background: #12a594; box-shadow: 9px 9px 0 var(--yellow); }
 .btn-download-phone:hover { box-shadow: 12px 12px 0 var(--yellow); }
 .btn-download .btn-sub {
@@ -827,7 +825,7 @@ html.nav-lock { overflow: hidden; }
 .cta-pair { display: flex; gap: 16px; }
 .cta-pair .btn { flex: 1; }
 
-/* İndirme kartları: her platform kendi kutusunda, VR kartları canlı parlıyor. */
+/* İndirme kartları: her platform kendi kutusunda. */
 .download-deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 620px; }
 .download-deck .btn {
   width: 100%;
@@ -860,12 +858,6 @@ html.nav-lock { overflow: hidden; }
 }
 .download-deck .dl-title { font-size: 15px; letter-spacing: 0.6px; }
 .download-deck .cta-pair { grid-column: 1 / -1; }
-.btn-download-vr { animation: vrGlow 3.2s ease-in-out infinite; }
-.btn-download-vr:hover, .btn-download-vr:focus-visible { animation: none; }
-@keyframes vrGlow {
-  0%, 100% { box-shadow: 9px 9px 0 #2ee6d6; }
-  50% { box-shadow: 9px 9px 0 #2ee6d6, 0 0 24px rgba(46, 230, 214, 0.55); }
-}
 .btn-direct {
   background: linear-gradient(90deg, #7a5cff, #2ee6d6);
   color: #05060a;
@@ -1867,13 +1859,7 @@ html.troll-lock { overflow: hidden; }
 .rel-btn small { font-size: 10.5px; font-weight: 800; opacity: 0.75; letter-spacing: 0.5px; }
 .rel-btn-win { background: var(--neon); color: var(--ink); box-shadow: 5px 5px 0 var(--white); }
 .rel-btn-zip { background: var(--paper); color: var(--ink); box-shadow: 5px 5px 0 var(--neon-2); }
-.rel-btn-vr { background: #ff2d55; color: #fff; box-shadow: 5px 5px 0 var(--neon-2); cursor: pointer; animation: vrGlowRel 3.2s ease-in-out infinite; }
-.rel-btn-vr:hover, .rel-btn-vr:focus-visible { animation: none; }
 .rel-btn-zip { background: linear-gradient(90deg, #9ffcf3, #2ee6d6); }
-@keyframes vrGlowRel {
-  0%, 100% { box-shadow: 5px 5px 0 var(--neon-2); }
-  50% { box-shadow: 5px 5px 0 var(--neon-2), 0 0 22px rgba(46, 230, 214, 0.55); }
-}
 .rel-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .rel-btn:hover, .rel-btn:focus-visible { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--red); }
 .rel-nodl { margin: 0; padding: 10px 12px; border: 2px dashed rgba(255, 255, 255, 0.25); color: var(--muted); font-size: 13px; }

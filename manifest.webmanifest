@@ -15,24 +15,10 @@
   "prefer_related_applications": false,
   "shortcuts": [
     {
-      "name": "XSX AI VR 1.0",
-      "short_name": "VR 1.0",
-      "description": "XSX AI 1.0 VR sineması ve Meta oyunları.",
-      "url": "./vr.html?from=1-0",
-      "icons": [
-        {
-          "src": "assets/icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png",
-          "purpose": "any"
-        }
-      ]
-    },
-    {
-      "name": "XSX AI VR 3.1 Nova",
-      "short_name": "VR 3.1",
-      "description": "XSX AI 3.1 Nova VR sineması ve Meta oyunları.",
-      "url": "./vr.html?from=3-1",
+      "name": "XSX AI 3.1 Nova",
+      "short_name": "Nova 3.1",
+      "description": "XSX AI 3.1 Nova'yı tarayıcıda aç.",
+      "url": "./surum/3-1.html",
       "icons": [
         {
           "src": "assets/icons/icon-512.png",

@@ -192,7 +192,7 @@
       return;
     }
     setError('');
-    var label = provider === 'openai' ? 'OpenAI' : 'Google Gemini';
+    var label = 'Google Gemini';
     setWelcomeStatus('Anahtar ' + label + ' sunucusuna soruluyor…', false);
     setBusy(els.welcomeForm, true);
     try {
@@ -626,7 +626,7 @@
           '<button type="button" class="lock-link" data-role="welcome-speak">' + XSX.icon('mic') + '<span>Sesli karşılama</span></button>' +
           '<button type="button" class="lock-link" data-role="welcome-skip">Anahtarsız devam et</button>' +
           '<p class="lock-hint-line" data-role="welcome-status" hidden></p>' +
-          '<p class="lock-note welcome-note">Anahtar yalnızca bu tarayıcıda saklanır ve biçimine göre yalnızca Google Gemini veya OpenAI resmî API adresine gönderilir. Gemini anahtarını <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>, OpenAI anahtarını <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI platformu</a> üzerinden alabilirsin.</p>' +
+          '<p class="lock-note welcome-note">Anahtar yalnızca bu tarayıcıda saklanır ve biçimine göre Gemini resmî API adresine gönderilir. Gemini anahtarını <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> üzerinden alabilirsin.</p>' +
           '<p class="welcome-maker">Yapımcı: <strong>Ahmet Kayasaroğlu</strong> • ' +
             '<a href="https://www.instagram.com/xatiback/" target="_blank" rel="noopener noreferrer">Instagram @XATIBACK</a> • ' +
             '<a href="https://www.youtube.com/@DJ_VOJO" target="_blank" rel="noopener noreferrer">YouTube DJ_VOJO</a>' +

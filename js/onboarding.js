@@ -18,7 +18,6 @@
 
   function detect() {
     var ua = navigator.userAgent || '';
-    if (/quest|oculus/i.test(ua)) return 'vr';
     if (/android/i.test(ua)) return 'android';
     if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
     if (/windows/i.test(ua)) return 'windows';
@@ -33,7 +32,10 @@
   var pending = null;
   var toastTimer = null;
 
-  var CHOICES = [];
+  var CHOICES = [
+    { id: 'phone', label: '1. TELEFON' },
+    { id: 'computer', label: '2. BİLGİSAYAR' }
+  ];
 
   var PLATFORMS = {
     windows: {
@@ -51,15 +53,10 @@
       note: 'Safari · ana ekrana ekle',
       steps: ['Safari’de XSX AI açılacak.', 'Paylaş düğmesi → “Ana Ekrana Ekle”.', 'Ana ekrandaki XSX AI simgesinden tam ekran aç.', 'App Store veya ek kurulum gerekmez.']
     },
-    vr: {
-      label: 'Meta Quest 3 / VR',
-      note: 'WebXR · sinema + Meta oyunları',
-      steps: ['Quest ZIP paketi indirilecek.', 'Dosyalar uygulamasında ZIP’i ayıkla.', 'BASLAT-VR.html dosyasını Quest Browser ile aç; logo yüklenecek.', 'Sinemaya gir veya Meta oyunları sekmesinden oyuna başla.']
-    },
     other: {
       label: 'Diğer / tarayıcı',
       note: 'Doğrudan web uygulaması',
-      steps: ['Tarayıcı uygulaması açılacak veya ZIP indirilecek.', 'Bütün sürümler listesinden istediğin sürümü seç.', 'Tarayıcıda çalıştırmak için Nova 3.1 veya app.html yeterli.', 'WebXR için HTTPS ve Quest Browser gerekir.']
+      steps: ['Tarayıcı uygulaması açılacak veya ZIP indirilecek.', 'Bütün sürümler listesinden istediğin sürümü seç.', 'Tarayıcıda çalıştırmak için Nova 3.1 veya app.html yeterli.']
     }
   };
 
@@ -68,7 +65,6 @@
   /* Chooser’daki üç seçenek dahili anahtarlara çevrilir. Telefon, cihazdan iOS
      algılanırsa iOS’a, aksi halde Android’e yönlenir. */
   function choiceKey(id) {
-    if (id === 'vr') return 'vr';
     if (id === 'computer') return 'windows';
     if (id === 'phone') return detect() === 'ios' ? 'ios' : 'android';
     return 'other';
@@ -81,7 +77,6 @@
   }
 
   function destination(key) {
-    if (key === 'vr') return href('vr.html');
     if (key === 'android' || key === 'ios') return href('app.html');
     return href('BASLAT.html' + (installed ? '?installed=1' : ''));
   }
@@ -117,7 +112,7 @@
       var open = card.querySelector('.device-open');
       if (open) open.setAttribute('aria-current', 'true');
     }
-    if (ui.chipLabel) ui.chipLabel.textContent = 'XSX AI';
+    if (ui.chipLabel) ui.chipLabel.textContent = 'Platform: ' + info(platform).label + ' · Değiştir';
     renderPanel();
   }
 
@@ -145,34 +140,30 @@
 
     box.appendChild(link('Uygulamayı aç / sürüm seçici', href('BASLAT.html' + (installed ? '?installed=1' : '')), installed ? 'Kurulu mod · indirmeler açık' : 'Hangi sürümle oynayacaksın?'));
 
-    if (platform === 'vr') {
-      box.appendChild(link('VR deneyimine gir', href('vr.html'), 'Sinema + Meta oyunları'));
-    } else if (platform === 'android' || platform === 'ios') {
+    if (platform === 'android' || platform === 'ios') {
       box.appendChild(link('Tarayıcı uygulamasını aç', href('app.html'), 'Ana ekrana ekle çıkış noktası'));
     } else {
       box.appendChild(link('Nova 3.1’i aç', href('surum/3-1.html'), 'Tarayıcıda çalışır'));
     }
 
-    if (platform === 'vr') {
-      box.appendChild(download('Quest paketini indir', href('https://xsxai.github.io/indir/'), 'Quest 3 · WebXR · logo dahil', 'vr'));
-    } else if (platform === 'android' || platform === 'ios') {
-      box.appendChild(download('Telefon paketini indir', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'PWA · bütün sürümler', 'phone'));
-      box.appendChild(download('Telefon ZIP yedeği', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'Tarayıcıda açılır web paketi', 'phone'));
+    if (platform === 'android' || platform === 'ios') {
+      box.appendChild(download('Telefon paketini indir', href('indir/XSX-AI-Tum-Surumler-Web.zip'), 'PWA · bütün sürümler', 'phone'));
+      box.appendChild(download('Telefon ZIP yedeği', href('indir/XSX-AI-3.1.0-Web.zip'), 'Tarayıcıda açılır web paketi', 'phone'));
     } else {
-      box.appendChild(download('Güvenli Windows ZIP', href('https://xsxai.github.io/indir/XSX-AI-Windows-Guvenli.zip'), 'EXE + OKUBENI + SHA-256 · doğrulanmış', 'computer'));
-      box.appendChild(download('Bilgisayar için indir', href('https://xsxai.github.io/indir/XSX-AI-Windows.exe'), 'Windows EXE · BASLAT.html açılır', 'computer'));
-      box.appendChild(download('Bilgisayar ZIP paketi', href('https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip'), 'EXE yok · BASLAT.html ile açılır', 'computer'));
+      box.appendChild(download('Güvenli Windows ZIP', href('indir/XSX-AI-Windows-Guvenli.zip'), 'EXE + OKUBENI + SHA-256 · doğrulanmış', 'computer'));
+      box.appendChild(download('Bilgisayar için indir', href('indir/XSX-AI-Windows.exe'), 'Windows EXE · BASLAT.html açılır', 'computer'));
+      box.appendChild(download('Bilgisayar ZIP paketi', href('indir/XSX-AI-3.1.0-Web.zip'), 'EXE yok · BASLAT.html ile açılır', 'computer'));
     }
-    box.appendChild(link('Kurulum rehberi', href('https://xsxai.github.io/indir/OKUBENI.txt'), 'Cihazına göre adımlar'));
+    box.appendChild(link('Kurulum rehberi', href('indir/OKUBENI.txt'), 'Cihazına göre adımlar'));
     ui.panelBody.appendChild(box);
   }
 
   function buildUI() {
     ui.chip = el('button', 'xsx-platform-chip');
     ui.chip.type = 'button';
-    ui.chip.setAttribute('aria-label', 'XSX AI menüsü');
+    ui.chip.setAttribute('aria-label', 'Platformu değiştir');
     ui.chip.appendChild(el('span', 'xsx-chip-dot'));
-    ui.chipLabel = el('span', '', platform ? 'XSX AI' : 'XSX AI');
+    ui.chipLabel = el('span', '', platform ? 'Platform: ' + info(platform).label + ' · Değiştir' : 'Platform seç · Değiştir');
     ui.chip.appendChild(ui.chipLabel);
 
     ui.panel = el('div', 'xsx-panel');
@@ -182,7 +173,7 @@
 
     ui.chooser = el('section', 'xsx-panel xsx-chooser');
     ui.chooser.hidden = true;
-    ui.chooser.setAttribute('aria-label', 'XSX AI bilgisi');
+    ui.chooser.setAttribute('aria-label', 'Platform seçimi');
     ui.chooserBody = el('div');
     ui.chooser.appendChild(ui.chooserBody);
 
@@ -259,7 +250,7 @@
     ui.chooserBody.textContent = '';
 
     var head = el('div', 'xsx-chooser-head');
-    head.appendChild(el('h3', '', 'XSX AI’ye hoş geldin'));
+    head.appendChild(el('h3', '', 'Hangi teknoloji aletinden giriyorsun?'));
     var close = el('button', 'xsx-close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Platform seçimini kapat');
@@ -319,13 +310,13 @@
   function confirmDownload(target, kind) {
     var key = targetKey(target) || platform || detect() || (kind === 'pwa'
       ? (target.getAttribute('data-install') || 'other')
-      : /quest|vr/i.test(target.href || '') ? 'vr' : 'windows');
+      : 'windows');
     pending = { target: target, kind: kind, platform: key };
     var intro = kind === 'pwa'
       ? 'Uygulama tarayıcı içinde kurulacak. Devam etmeden önce cihazını hazırladığından emin ol.'
       : 'İndirme başlamadan önce ' + info(key).label + ' için kurulum adımlarını gözden geçir.';
     var body = stepsNode(key, intro);
-    modal('KURULUM ONAYI', 'Devam etmek istiyor musun?', body, [
+    modal('KURULUM ONAYI', 'Kuruluma hazır mısın?', body, [
       button('Vazgeç', false, closeModal),
       button('Evet, hazırım · Başlat', true, function () {
         var job = pending;
@@ -359,7 +350,7 @@
     var grid = el('div', 'xsx-version-grid');
     [
       { v: '1.0', file: 'surum/1-0.html', name: '1.0 · Terminal', note: 'Klasik terminal · hafıza yok · kısa yanıtlar' },
-      { v: '3.1', file: 'surum/3-1.html', name: '3.1 · Nova', note: 'AI video · VR sineması · Meta oyunları' }
+      { v: '3.1', file: 'surum/3-1.html', name: '3.1 · Nova', note: 'AI video · konuşan karakter · meme' }
     ].forEach(function (item) {
       var card = el('a', 'xsx-version-card');
       card.href = href(item.file);
@@ -399,7 +390,7 @@
       return;
     }
     if (get(K_DOWNLOADED) === '1') {
-      ui.statusLabel.textContent = 'Hazır · Devam et';
+      ui.statusLabel.textContent = 'İndirildi · Kuruluma devam et';
       ui.status.hidden = false;
     } else {
       ui.status.hidden = true;

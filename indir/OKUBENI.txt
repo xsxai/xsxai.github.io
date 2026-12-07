@@ -38,28 +38,6 @@ NOTLAR
 - Internet baglantisi yalnizca Gemini veya OpenAI istekleri icin gerekir; arayuz ve
   galeri cihazda kalir.
 
-VR DENEYIMI: SINEMA + META OYUNLARI (butun surumler)
-- Site menusesunden veya 1.0'dan 3.1'e kadar herhangi bir surum sayfasindaki
-  "VR" baglantisiyla tek uygulamaya girebilirsin. Sinema ve "Meta oyunlari"
-  (ev, kirilabilir bloklar, zombiler, yumruk/enerji silahi, gorunen eller,
-  bel kilifi ve silah standi) ayni sayfadadir. Quest'te sol cubukla yurinur,
-  sag cubukla donulur, tetikle vurulur/kirilir, kavrama tusuyla silah alinir.
-- Meta Quest 3 icin HTTPS adresi ve Quest Browser gereklidir; oturum icin
-  "Giris" dugmesine bas. Telefon ve bilgisayarda 3D onizleme calisir.
-- Uretilen videolar tarayici depolamasinda toplanir; VR galerisi 3.0/3.1 ve
-  2.4 uygulamasinin video deposundan da okur. Video yoksa ornek sahne acilir.
-
-META QUEST 3 ICIN VR PAKETI
-- V-1.0 ve V-3.1 sayfalarindaki "VR INDIR" dugmesi XSX-AI-VR-3.1.0-Quest.zip
-  dosyasini indirir ve birlesik VR deneyimini acar. VR sayfasindaki ayni dugme
-  paketi indirir ve ekranda kurulum adimlarini gosterir; sayfa yeniden yuklenmez.
-- ZIP icindeki BASLAT-VR.html dosyasini Quest Browser ile ac; XSX AI VR logosu
-  yuklenir, surum secicide yalnizca 1.0 ve 3.1 gorunur ve indirme baglantilari
-  gizlenir. PWA olarak "Ana ekrana ekle" yapabilirsin.
-- Yonetici modu yalnizca V-1.0/V-3.1 ve bu paketten gelen VR oturumunda acilir.
-  Komut modunu acip "3.1'i ac", "surumleri ac" veya "galeriyi ac" diyebilirsin.
-  Cihaz yoneticiligi veya keyfi uygulama baslatma verilmez.
-
 VIDEO EFEKTLERI (3.0 ve 3.1)
 - Video aracinda "Efekt" secimi ve "Efekt gucu" kaydiricisi vardir.
 - Secenekler: Sinematik, Neon, Retro, Aksiyon, Ruya, Efekt yok.

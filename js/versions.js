@@ -1,20 +1,19 @@
 window.XSX_RELEASES = [
   {
     version: '3.1.0', name: 'XSX AI 3.1 Nova', date: '2026-11-28', status: 'released', current: true,
-    run: { href: 'surum/3-1.html', label: 'Nova 3.1’i tarayıcıda aç', note: 'AI video • konuşan karakter • meme • VR' },
-    summary: 'Nova 3.1: gerçek Gemini Omni AI video (8/15 sn), OpenAI 45 sn kurgu (OpenAI senaryo + ses, Gemini/yerel görüntü), konuşan karakter, meme modu, Meta Quest 3 WebXR sineması, güncelleştirme ve yeni üretim araçları. Orijinal Nova 3.0 korunuyor.',
-    tags: ['AI video', 'Konuşan karakter', 'Meme', 'VR', '45 sn'],
+    run: { href: 'surum/3-1.html', label: 'Nova 3.1’i tarayıcıda aç', note: 'AI video • konuşan karakter • meme' },
+    summary: 'Nova 3.1: gerçek Gemini Omni AI video (8/15 sn), OpenAI 45 sn kurgu (OpenAI senaryo + ses, Gemini/yerel görüntü), konuşan karakter, meme modu, güncelleştirme ve yeni üretim araçları. Orijinal Nova 3.0 korunuyor.',
+    tags: ['AI video', 'Konuşan karakter', 'Meme', '45 sn'],
     features: [
       'Gemini Omni ile gerçek AI video: 8 saniye tek klib veya 30/45 saniyede otomatik zincir (Gemini Omni 1.1/1.2)',
       'OpenAI 45 sn kurgu: OpenAI senaryo üretimi + seslendirme (gpt-4o-mini-tts), görüntüyü Gemini Omni veya yerel konuşan karakter kullanır',
       'Konuşan karakter: kameraya doğrudan konuşan, doğal göz hareketi ve ağız hareketiyle konuşan yapay zekâ karakteri',
       'Meme modu: abartılı yüz ifadeleri, büyük Impact altyazı, komedi santajı',
-      'Meta Quest 3 VR sineması: WebXR + Three.js, üretilen videoları IndexedDB depolamasından oynatır',
-      'Yeni kısayollar: /video, /meme, /senaryo, /vr, /ses · üretim araçları paneli eklendi',
+      'Yeni kısayollar: /video, /meme, /senaryo, /ses · üretim araçları paneli eklendi',
       'OpenAI video API’leri 24 Eylül 2026’da kapatıldı; bu yüzden “OpenAI 45 sn” yolu gerçek video üretmeye devam eder'
     ],
     fixes: ['Orijinal Nova 3.0 sürümü ve verileri korunuyor; yeni sürüm ayrı bir tarayıcı deposu kullanır.'],
-    changelog: [{ date: '2026-11-28', text: 'Nova 3.1: Gemini Omni AI video, OpenAI 45 sn kurgu, konuşan karakter, meme, VR ve üretim araçları eklendi.' }]
+    changelog: [{ date: '2026-11-28', text: 'Nova 3.1: Gemini Omni AI video, OpenAI 45 sn kurgu, konuşan karakter, meme ve üretim araçları eklendi.' }]
   },
   {
     version: '3.0.0', name: 'XSX AI 3.0 Nova', date: '2026-11-16', status: 'released',
@@ -75,6 +74,6 @@ window.XSX_RELEASES = [
   }
 ];
 window.XSX_RELEASES.forEach(function (release) {
-  var file = 'XSX-AI-Tum-Surumler-Web.zip';
-  release.downloads = { windows: { href: 'https://xsxai.github.io/indir/' + file, file: file }, zip: { href: 'https://xsxai.github.io/indir/' + file } };
+  var file = 'XSX-AI-' + release.version + '-Web.zip';
+  release.downloads = { windows: { href: 'indir/' + file, file: file }, zip: { href: 'indir/' + file } };
 });

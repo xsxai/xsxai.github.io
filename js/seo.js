@@ -6,11 +6,11 @@
     '@type': 'WebApplication',
     name: 'XSX AI',
     url: 'https://xsx-ai-7wjm1cod60m.qoder.website/',
-    alternateName: ['XSX AI 3.1 Nova', 'XSX AI VR'],
-    description: 'Gemini ve OpenAI destekli Türkçe yapay zekâ uygulaması: sohbet, AI video, görsel üretimi, oyunlar, kod atölyesi ve Meta Quest 3 için birleşik VR deneyimi.',
+    alternateName: ['XSX AI 3.1 Nova'],
+    description: 'Gemini ve OpenAI destekli Türkçe yapay zekâ uygulaması: sohbet, AI video, görsel üretimi, oyunlar ve kod atölyesi.',
     applicationCategory: 'MultimediaApplication',
-    operatingSystem: 'Windows, Android, iOS, Meta Quest 3, Web browser',
-    browserRequirements: 'Modern tarayıcı; WebXR için HTTPS ve Meta Quest Browser',
+    operatingSystem: 'Windows, Android, iOS, Web browser',
+    browserRequirements: 'Modern tarayıcı',
     inLanguage: 'tr',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
@@ -19,10 +19,9 @@
       'AI video ve efekt stüdyosu',
       'Görsel ve meme üretimi',
       'Nova 3.1 kod atölyesi',
-      'VR sineması + Meta oyunları',
-      'Windows, telefon ve Quest için indirilebilir paketler'
+      'Windows ve telefon için indirilebilir paketler'
     ],
-    keywords: 'XSX AI, yapay zeka, Türkçe yapay zeka, Gemini, OpenAI, AI video, VR, Meta Quest 3, Nova'
+    keywords: 'XSX AI, yapay zeka, Türkçe yapay zeka, Gemini, OpenAI, AI video, Nova'
   };
   try {
     var el = document.createElement('script');

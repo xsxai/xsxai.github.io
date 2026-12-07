@@ -23,13 +23,9 @@
     .card .name { display: block; margin: 8px 0 5px; font-size: 18px; font-weight: 700; }
     .card .note { display: block; color: #9aa0ae; font-size: 12px; line-height: 1.45; }
     .card .tag { position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 800; color: #05060a; background: #2ee6d6; border-radius: 999px; padding: 3px 7px; }
-    .vr-card { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-color: rgba(46,230,214,.35); background: rgba(46,230,214,.07); }
-    .vr-card:hover, .vr-card:focus-visible { border-color: #2ee6d6; background: rgba(46,230,214,.13); }
-    .vr-card span { display: block; }
-    .vr-card .name { margin: 4px 0 0; }
     .foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.09); color: #7e8292; font-size: 12px; line-height: 1.6; }
     .foot a { color: #cfd2dd; }
-    @media (max-width: 520px) { .wrap { padding-top: 28px; } .badge { float: none; display: inline-block; margin-left: 10px; } .vr-card { flex-direction: column; align-items: flex-start; } }
+    @media (max-width: 520px) { .wrap { padding-top: 28px; } .badge { float: none; display: inline-block; margin-left: 10px; } }
   </style>
   <link rel="stylesheet" href="css/onboarding.css?v=3.1.0-15" />
 </head>
@@ -54,7 +50,6 @@
       'use strict';
 
       var params = new URLSearchParams(window.location.search);
-      var vrMode = params.get('mode') === 'vr' || /baslat-vr\.html/i.test(window.location.pathname || '');
       var only = params.get('only') || document.body.getAttribute('data-only') || '';
       var installed = params.get('installed') === '1';
       try { installed = installed || localStorage.getItem('xsx.installed') === '1'; } catch (e) {}
@@ -64,25 +59,23 @@
       }
 
       var versions = [
-        { id: '1-0', v: '1.0.0', file: 'surum/1-0.html', name: 'Terminal', note: 'Yeşil ekran · hafıza yok · kısa yanıtlar', vr: true },
+        { id: '1-0', v: '1.0.0', file: 'surum/1-0.html', name: 'Terminal', note: 'Yeşil ekran · hafıza yok · kısa yanıtlar' },
         { id: '2-0', v: '2.0.0', file: 'surum/2-0.html', name: 'Klasik pencere', note: 'Retro masaüstü · 2 tur hafıza' },
         { id: '2-1', v: '2.1.0', file: 'surum/2-1.html', name: 'Kenar çubuklu', note: 'Kayıtlı sohbetler · sesli okuma' },
         { id: '2-2', v: '2.2.0', file: 'surum/2-2.html', name: 'Mod merkezi', note: '5 mod · sesle yazma · 10 mesaj' },
         { id: '2-3', v: '2.3.0', file: 'surum/2-3.html', name: 'Çift panel', note: 'Görsel anlama · görsel çizme' },
         { id: '2-4', v: '2.4.0', file: 'app.html', name: 'Tam uygulama', note: '3D robot · stüdyolar · Windows' },
         { id: '3-0', v: '3.0.0', file: 'surum/3-0.html', name: 'Nova', note: '3D video · kod atölyesi · canlı ses' },
-        { id: '3-1', v: '3.1.0', file: 'surum/3-1.html', name: 'Nova 3.1', note: 'AI video · meme · konuşan karakter · VR', current: true, vr: true }
+        { id: '3-1', v: '3.1.0', file: 'surum/3-1.html', name: 'Nova 3.1', note: 'AI video · meme · konuşan karakter', current: true }
       ];
 
       var list = versions.filter(function (x) {
         if (only && x.id !== only) return false;
-        if (vrMode) return x.vr;
         return true;
       });
-      var suffix = vrMode ? '?from=quest' : '';
 
       var html = list.map(function (x) {
-        return '<a class="card" href="' + link(x.file + suffix) + '">' +
+        return '<a class="card" href="' + link(x.file) + '">' +
           (x.current ? '<span class="tag">GÜNCEL</span>' : '') +
           '<span class="ver">' + x.v + '</span>' +
           '<strong class="name">' + x.name + '</strong>' +
@@ -90,19 +83,9 @@
           '</a>';
       }).join('');
 
-      if (vrMode) {
-        html += '<a class="card vr-card" href="' + link('vr.html?from=quest&admin=1&autoplay=1') + '">' +
-          '<span><span class="ver">META QUEST 3</span><strong class="name">VR deneyimine gir</strong><span class="note">Sinema + Meta oyunları tek uygulamada</span></span>' +
-          '<span class="tag">WEBXR</span></a>';
-      }
-
       document.getElementById('version-grid').innerHTML = html;
 
-      if (vrMode) {
-        document.getElementById('mode-badge').textContent = 'Meta Quest 3 · VR';
-        document.getElementById('lead').textContent = 'Quest paketinde yalnızca VR ile uyumlu sürümler gösterilir: 1.0 ve 3.1. Biriyle oyna veya doğrudan VR deneyimine gir.';
-        document.getElementById('foot').innerHTML = 'Yönetici komutları yalnızca 1.0, 3.1 ve bu Quest paketinde çalışır. Cihaz yöneticiliği veya keyfi uygulama açma yok.<br><a href="index.html">Siteye dön</a>';
-      } else if (only) {
+      if (only) {
         var picked = versions.filter(function (x) { return x.id === only; })[0];
         document.getElementById('mode-badge').textContent = (picked ? picked.v : only) + ' paketi';
         document.getElementById('lead').textContent = 'Bu ZIP yalnızca ' + (picked ? picked.v + ' · ' + picked.name : only) +
@@ -116,9 +99,5 @@
   </script>
   <script src="js/onboarding.js?v=3.1.0-15"></script>
   <script src="js/install-state.js"></script>
-<script src="js/xsx-helper.js?v=3.1.0-42" defer></script>
-
-<script src="js/lzma.js"></script>
-<script src="js/download-lzma.js?v=3.1.0-42" defer></script>
 </body>
 </html>

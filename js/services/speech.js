@@ -289,7 +289,7 @@
   }
 
   function openAITtsReady() {
-    try { return XSX.ai && XSX.ai.activeProviderId() === 'openai' && !!XSX.ai.providerInfo().key; }
+    try { return XSX.ai && XSX.ai.activeProviderId() === 'google' && !!XSX.ai.providerInfo().key; }
     catch (e) { return false; }
   }
 
@@ -308,7 +308,7 @@
     XSX.bus.emit('speech:state', { speaking: true, error: null });
     var rate = Math.min(2, Math.max(0.5, Number(options.rate || XSX.settings.rate) || 2));
     var payload = {
-      model: 'gpt-4o-mini-tts',
+      model: 'gemini-tts-large-preview',
       voice: options.voice || 'alloy',
       input: clean,
       response_format: 'mp3',
@@ -316,7 +316,7 @@
     };
     var requestOptions = {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + XSX.ai.providerInfo().key },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': XSX.ai.providerInfo().key },
       body: JSON.stringify(payload)
     };
     var pending;

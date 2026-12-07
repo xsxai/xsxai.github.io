@@ -1,76 +1,8 @@
 'use strict';
 
-importScripts('./js/lzma-d.js');
-
 /* Her yayında VERSION artırılmalı; eski önbellek activate sırasında silinir. */
-var VERSION = '3.1.0-42';
+var VERSION = '3.1.0-43';
 var CACHE = 'xsx-ai-v' + VERSION;
-
-var XSX_COMBINED = '/indir/xsx-ai-downloads.lzma';
-var XSX_FILES = {
-  "/indir/XSX-AI-Windows.exe": { start: 0, size: 33595153 },
-  "/indir/XSX-AI-Tum-Surumler-Web.zip": { start: 33595153, size: 25503705 },
-  "/indir/XSX-AI-VR-3.1.0-Quest.zip": { start: 59098858, size: 8537990 },
-  "/indir/XSX-AI-Windows-Guvenli.zip": { start: 67636848, size: 33617937 }
-};
-var XSX_RAW_PROMISE = null;
-function xsxScopeHref(path) { return new URL(path.replace(/^\//, ''), self.registration.scope).href; }
-function xsxScopePath(path) { return new URL(xsxScopeHref(path)).pathname; }
-var XSX_PATHS = {};
-Object.keys(XSX_FILES).forEach(function (target) {
-  XSX_PATHS[xsxScopePath(target)] = XSX_FILES[target];
-});
-function xsxRaw() {
-  if (!XSX_RAW_PROMISE) {
-    XSX_RAW_PROMISE = fetch(xsxScopeHref(XSX_COMBINED)).then(function (response) {
-      if (!response || !response.ok) throw new Error('paylaşılan indirme paketi alınamadı');
-      return response.arrayBuffer();
-    }).then(function (buffer) {
-      return new Promise(function (resolve, reject) {
-        LZMA.decompress(new Uint8Array(buffer), function (result, error) {
-          if (error) { reject(error); return; }
-          if (typeof result === 'string' || !result.length) { reject(new Error('beklenmeyen çıktı')); return; }
-          resolve(result instanceof Uint8Array ? result : new Uint8Array(result));
-        });
-      });
-    }).catch(function (error) {
-      XSX_RAW_PROMISE = null;
-      throw error;
-    });
-  }
-  return XSX_RAW_PROMISE;
-}
-async function xsxServeFile(url, request) {
-  var file = XSX_PATHS[url.pathname];
-  if (!file) return null;
-  var all = await xsxRaw();
-  var bytes = all.subarray(file.start, file.start + file.size);
-  var fileName = decodeURIComponent(url.pathname.split('/').pop());
-  var type = /\.zip$/i.test(fileName) ? 'application/zip' : 'application/octet-stream';
-  var headers = {
-    'Content-Type': type,
-    'Content-Disposition': 'attachment; filename="' + fileName + '"',
-    'Cache-Control': 'no-store',
-    'Accept-Ranges': 'bytes'
-  };
-  var status = 200;
-  var range = request.headers.get('range');
-  var match = range && /bytes=(\d*)-(\d*)/.exec(range);
-  if (match) {
-    var start = match[1] ? parseInt(match[1], 10) : 0;
-    var end = match[2] ? parseInt(match[2], 10) : file.size - 1;
-    if (start < file.size && end >= start) {
-      end = Math.min(end, file.size - 1);
-      headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + file.size;
-      headers['Content-Length'] = String(end - start + 1);
-      bytes = bytes.subarray(start, end + 1);
-      status = 206;
-    }
-  }
-  if (status === 200) headers['Content-Length'] = String(file.size);
-  return new Response(bytes, { status: status, headers: headers });
-}
-
 var CORE = [
   './',
   './index.html',
@@ -78,8 +10,8 @@ var CORE = [
   './app.html',
   './css/site.css',
   './css/x31.css',
+  './css/extras.css',
   './css/onboarding.css',
-  './css/vr.css',
   './css/surum/ortak.css',
   './css/surum/v10.css',
   './css/surum/v20.css',
@@ -97,11 +29,6 @@ var CORE = [
   './js/keytest.js',
   './js/versions.js',
   './js/releases.js',
-  './js/vr.js',
-  './js/vr-share.js',
-  './js/vr-download.js',
-  './js/vr-game.js',
-  './js/vr-game-builder.js',
   './js/install-state.js',
   './js/app-download.js',
   './js/onboarding.js',
@@ -129,15 +56,15 @@ var CORE = [
   './assets/icons/icon-1024.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
-  './assets/icons/xsx-vr-logo.svg',
+  './assets/foto/sahte-virus-poster.svg',
+  './assets/foto/cmd-fighter-poster.svg',
   './surum/1-0.html',
   './surum/2-0.html',
   './surum/2-1.html',
   './surum/2-2.html',
   './surum/2-3.html',
   './surum/3-0.html',
-  './surum/3-1.html',
-  './vr.html'
+  './surum/3-1.html'
 ];
 
 function absolute(url) {
@@ -169,7 +96,6 @@ async function precache(cache) {
           if (!href || href.charAt(0) === '#' || /^(?:data|blob|mailto|javascript|https?):/i.test(href)) continue;
           var full = absolute(href);
           if (!full || full.indexOf(self.registration.scope) !== 0 || seen[full]) continue;
-          if (full.indexOf('/indir/') !== -1) { seen[full] = true; continue; }
           seen[full] = true;
           urls.push(full);
         }
@@ -232,11 +158,6 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(request.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-
-  if (XSX_PATHS[url.pathname]) {
-    event.respondWith(xsxServeFile(url, request).catch(function () { return fetch(request); }));
-    return;
-  }
   if (url.pathname === new URL('./sw.js', self.registration.scope).pathname) return;
 
   if (request.mode === 'navigate') {

@@ -3,10 +3,9 @@
   'use strict';
 
   var FILES = [
-    { label: 'Güvenli Windows ZIP', href: 'https://xsxai.github.io/indir/XSX-AI-Windows-Guvenli.zip', note: 'EXE + OKUBENI + SHA-256 · doğrulanmış' },
-    { label: 'Windows EXE', href: 'https://xsxai.github.io/indir/XSX-AI-Windows.exe', note: 'Doğrudan EXE · SHA-256 doğrulu' },
-    { label: 'Tüm Sürümler Web ZIP', href: 'https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip', note: 'PWA · bütün sürümler' },
-    { label: 'VR 1.0 / 3.1 Quest ZIP', href: 'https://xsxai.github.io/indir/', note: 'Meta Quest 3 · WebXR · logo dahil' }
+    { label: 'Güvenli Windows ZIP', href: 'indir/XSX-AI-Windows-Guvenli.zip', note: 'EXE + OKUBENI + SHA-256 · doğrulanmış' },
+    { label: 'Windows EXE', href: 'indir/XSX-AI-Windows.exe', note: 'Doğrudan EXE · SHA-256 doğrulu' },
+    { label: 'Tüm Sürümler Web ZIP', href: 'indir/XSX-AI-Tum-Surumler-Web.zip', note: 'PWA · bütün sürümler' }
   ];
 
   function node(tag, styles, text) {
@@ -26,8 +25,7 @@
     button.type = 'button';
     button.title = 'İndirme merkezi';
     button.setAttribute('aria-label', 'İndirme merkezi');
-    var vr = document.getElementById('btn-vr');
-    actions.insertBefore(button, vr || null);
+    actions.appendChild(button);
 
     var backdrop = node('div', 'position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:20px;background:rgba(2,6,12,.78);backdrop-filter:blur(6px)');
     backdrop.id = 'xsx-app-download-modal';

@@ -186,7 +186,7 @@
     refs.keyNote.textContent = ready
       ? 'Gemini AI video bağlı • Ücretsiz 3 sn video her zaman çalışır; Omni ayrı ve genellikle ücretli kotadan.'
       : 'AI video yalnızca Gemini ile üretilir; OpenAI video API’si kapalı. Ücretsiz 3 sn video anahtarsız çalışır. Gemini için Ayarlar > API bölümüne bak.' +
-        (info.id === 'openai' ? ' Aktif sağlayıcın OpenAI; video için ayrı Gemini anahtarı saklanabilir.' : '');
+        'Gemini için anahtar saklanabilir; ücretsiz 3 saniye video her zaman çalışır.';
     refs.keyNote.classList.toggle('is-warn', !ready);
   }
 

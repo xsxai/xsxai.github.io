@@ -2,8 +2,8 @@
 (function (XSX) {
   'use strict';
 
-  var PHOTO = 'assets/avatar/xsx-anime-kesim.webp';
-  var OPEN_PHOTO = 'assets/avatar/xsx-anime-agiz.webp';
+  var PHOTO = 'assets/avatar/xsx-anime-kesim.png';
+  var OPEN_PHOTO = 'assets/avatar/xsx-anime-agiz.png';
   var host = null;
   var layer = null;
   var root = null;

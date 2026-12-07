@@ -1,7 +1,2 @@
 # XSX AI 3.1.0 - SHA-256 dogrulama degerleri
-# <hash>  <dosya>
-3ed8eb418d6ea1bb49090e17a977ca440ad843bf4e7dc044b8a00f07453872cf  XSX-AI-Windows.exe
-c14c7b47ab1ffb924d20b6152ebb1736a44d3706b0d0f48cad93adfa6e176d4f  XSX-AI-Tum-Surumler-Web.zip
-cb1b39be486ccf8b19b55e3d74f8512b8b4bb991c657a086f602c402fac85c3d  XSX-AI-VR-3.1.0-Quest.zip
-136f49290b55612ab9176a27c78369e055bdb7a08f11616fa4232a74ca3c13c2  XSX-AI-Windows-Guvenli.zip
-73bb702882603b923df9f0314987b0bfddb6007edef75a2909da881143b89274  xsx-ai-downloads.lzma
+# Guncel degerler indirme merkezindeki SHA256.txt dosyasindadir.

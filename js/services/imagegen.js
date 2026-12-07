@@ -1,415 +1,578 @@
-/* XSX AI V2 — görsel üretimi (Gemini / OpenAI görsel modelleri + yerel taslak) */
-(function (XSX) {
+/* XSX AI — Görsel üretimi (Gemini sadece) */
+(function () {
   'use strict';
 
-  var DB_NAME = 'xsx-ai-images';
-  var STORE = 'images';
-  var dbPromise = null;
-  var NATIVE = 'https://generativelanguage.googleapis.com/v1beta';
-  /* Ücretsiz katman modeli. Ücretli görsel modeli bilinçli olarak kullanılmaz. */
-  var MODELS = ['gemini-2.5-flash-image'];
+  function settings() { return XSX.settings || {}; }
 
-  var STYLES = {
-    neon: 'neon cyberpunk, cyan and violet glow, dark background, high contrast',
-    cinematic: 'cinematic photo, dramatic lighting, shallow depth of field, film grain',
-    '3d': 'polished 3D render, soft studio lighting, octane style, clean background',
-    minimal: 'minimal flat vector, generous negative space, two-color palette',
-    anime: 'anime illustration, clean line art, vivid colors, detailed background',
-    product: 'premium product shot, studio backdrop, soft shadows, sharp focus'
+  var PROVIDERS = {
+    google: {
+      id: 'google',
+      label: 'Google AI Studio',
+      short: 'Gemini',
+      base: 'https://generativelanguage.googleapis.com/v1beta',
+      model: 'gemini-3.6-flash',
+      example: 'AIza… veya AQ.…',
+      pattern: /^(AIza[0-9A-Za-z_-]{8,}|AQ\.[A-Za-z0-9._-]{10,})$/
+    }
   };
 
-  function openDb() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise(function (resolve, reject) {
-      if (!('indexedDB' in window)) { reject(new Error('Bu tarayıcı IndexedDB desteklemiyor.')); return; }
-      var req;
-      try { req = indexedDB.open(DB_NAME, 1); }
-      catch (e) { reject(new Error('Görsel deposu açılamadı: ' + e.message)); return; }
-      req.onupgradeneeded = function () {
-        var db = req.result;
-        if (!db.objectStoreNames.contains(STORE)) {
-          db.createObjectStore(STORE, { keyPath: 'id' });
-        }
-      };
-      req.onsuccess = function () {
-        var db = req.result;
-        db.onversionchange = function () { db.close(); dbPromise = null; };
-        resolve(db);
-      };
-      req.onerror = function () { dbPromise = null; reject(new Error('Görsel deposu açılamadı.')); };
-    });
-    return dbPromise;
+  var FALLBACK_MODELS = {
+    google: ['gemini-3.6-flash', 'gemini-3.flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest']
+  };
+  var PREFERRED_MODELS = [
+    'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-flash-latest',
+    'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.1-flash-lite-preview', 'gemini-flash-lite-latest'
+  ];
+  var DEFAULT_MAX_TOKENS = 8192;
+
+  var lastStatus = { state: 'unknown', message: '', at: 0, model: '' };
+
+  function setStatus(state, message) {
+    lastStatus = { state: state, message: String(message || ''), at: Date.now(), model: settings().apiModel || '' };
+    try { if (XSX.bus) XSX.bus.emit('ai:status', getStatus()); } catch (e) { /* yoksay */ }
   }
 
-  function tx(mode, work) {
-    return openDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var transaction = db.transaction(STORE, mode);
-        var store = transaction.objectStore(STORE);
-        var output = work(store);
-        transaction.oncomplete = function () { resolve(output); };
-        transaction.onerror = function () { reject(transaction.error || new Error('Görsel işlemi başarısız.')); };
-      });
-    });
+  function getStatus() { return Object.assign({}, lastStatus); }
+
+  function resetStatus() {
+    lastStatus = { state: 'unknown', message: '', at: Date.now(), model: settings().apiModel || '' };
+    try { if (XSX.bus) XSX.bus.emit('ai:status', getStatus()); } catch (e) { /* yoksay */ }
   }
 
-  function save(blob, meta) {
-    meta = meta || {};
-    var record = {
-      id: XSX.utils.uid('img'),
-      prompt: String(meta.prompt || '').slice(0, 500),
-      style: String(meta.style || 'neon'),
-      ratio: String(meta.ratio || '1:1'),
-      source: meta.source === 'local' ? 'local' : 'ai',
-      model: String(meta.model || ''),
-      mime: blob.type || 'image/png',
-      size: blob.size,
-      createdAt: Date.now(),
-      blob: blob
+  function sanitizeKey(raw) {
+    var key = String(raw == null ? '' : raw).trim();
+    key = key.replace(/^["'`]+|["'`]+$/g, '');
+    key = key.replace(/^bearer\s+/i, '');
+    var fromQuery = key.match(/[?&]key=([^&\s]+)/i);
+    if (fromQuery) key = fromQuery[1];
+    key = key.replace(/[\s\u200b\u200c\u200d\ufeff]+/g, '');
+    return key;
+  }
+
+  function looksForeign(key) {
+    return /^(sk_|gsk_|xai-|pplx-|hf_|r8_|claude-|ant-|key-)/i.test(sanitizeKey(key));
+  }
+
+  function detectProvider(key) {
+    var k = sanitizeKey(key);
+    if (!k || looksForeign(k)) return null;
+    if (PROVIDERS.google.pattern.test(k) || /^AQ\.[A-Za-z0-9._-]{10,}$/.test(k)) return 'google';
+    return k.length >= 20 && /^[A-Za-z0-9._-]+$/.test(k) ? 'google' : null;
+  }
+
+  function providerById(id) { return PROVIDERS[id] || null; }
+
+  function modelFits(providerId, model) {
+    model = String(model || '').trim();
+    if (!model) return false;
+    if (providerId === 'google') return /^gemini[-_.]/i.test(model);
+    return false;
+  }
+
+  function keyFor(providerId, source) {
+    var s = source || settings();
+    var key = providerId === 'google' ? s.geminiApiKey : '';
+    if (key == null && providerId === 'google') key = s.apiKey;
+    return sanitizeKey(key);
+  }
+
+  function providerInfo(source) {
+    var s = source || settings();
+    var id = s.apiProvider;
+    if (id !== 'google' && id !== 'auto') id = 'google';
+    if (id === 'auto') id = keyFor('google', s) ? 'google' : 'google';
+    var p = PROVIDERS.google;
+    var savedModel = String(s.apiModel || '').trim();
+    return {
+      id: p.id,
+      label: p.label,
+      short: p.short,
+      base: p.base,
+      model: modelFits(p.id, savedModel) ? savedModel : p.model,
+      expectedModel: p.model,
+      custom: false,
+      key: keyFor(p.id, s)
     };
-    return tx('readwrite', function (store) { store.put(record); }).then(function () {
-      try { XSX.bus.emit('images:changed', { id: record.id }); } catch (e) { /* yoksay */ }
-      return record;
-    });
   }
 
-  function list() {
-    return openDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var req = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
-        req.onsuccess = function () {
-          var rows = (req.result || []).slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-          resolve(rows.map(function (row) {
-            var url = '';
-            try { url = URL.createObjectURL(row.blob); } catch (e) { url = ''; }
-            return {
-              id: row.id, prompt: row.prompt, style: row.style, ratio: row.ratio,
-              source: row.source, model: row.model, mime: row.mime, size: row.size,
-              createdAt: row.createdAt, url: url, blob: row.blob
-            };
-          }));
-        };
-        req.onerror = function () { reject(new Error('Galeri okunamadı.')); };
-      });
-    });
+  function activeProviderId() { return providerInfo().id; }
+
+  function autoConfigure(key) {
+    var id = detectProvider(key);
+    if (!id) return null;
+    var p = PROVIDERS.google;
+    return { apiProvider: id, apiBase: p.base, apiModel: p.model };
   }
 
-  function get(id) {
-    return openDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var req = db.transaction(STORE, 'readonly').objectStore(STORE).get(id);
-        req.onsuccess = function () { resolve(req.result || null); };
-        req.onerror = function () { reject(new Error('Görsel okunamadı.')); };
-      });
-    });
+  function isReady() {
+    var info = providerInfo();
+    return !!(info.key && info.base && detectProvider(info.key) === info.id);
   }
 
-  function remove(id) {
-    return tx('readwrite', function (store) { store.delete(id); }).then(function () {
-      try { XSX.bus.emit('images:changed', { id: id, removed: true }); } catch (e) { /* yoksay */ }
-      return true;
-    });
+  function request(url, options, timeout) {
+    return fetch(url, options);
   }
 
-  function key() {
-    if (!XSX.ai || !XSX.ai.isReady || !XSX.ai.isReady()) {
-      throw new Error('AI görsel üretimi için Ayarlar’da Gemini veya OpenAI anahtarı gerekli.');
-    }
-    return XSX.ai.providerInfo().key;
+  function endpoint() {
+    var base = String(providerInfo().base || '').trim().replace(/\/+$/, '');
+    if (!base) throw new Error('API adresi tanımlı değil.');
+    if (!/^https?:\/\//i.test(base)) throw new Error('API adresi http:// veya https:// ile başlamalı.');
+    return base + '/models/' + (providerInfo().model || 'gemini-3.6-flash') + ':generateContent?key=' + encodeURIComponent(providerInfo().key || '');
   }
 
-  function transport(url, body, timeout, providerId) {
-    var headers = { 'Content-Type': 'application/json' };
-    if (providerId === 'openai') headers.Authorization = 'Bearer ' + key();
-    if (window.xsxDesktop && typeof window.xsxDesktop.apiRequest === 'function') {
-      return window.xsxDesktop.apiRequest({
-        url: url, method: 'POST', headers: headers, body: body, timeoutMs: (timeout || 90000) + 5000
-      }).then(function (result) {
-        if (!result || result.status === 0) throw new Error((result && result.error) || 'Görsel sunucusuna ulaşılamadı.');
-        return { ok: !!result.ok, status: result.status, text: function () { return Promise.resolve(result.text || ''); } };
-      });
-    }
-    return fetch(url, { method: 'POST', headers: headers, body: body });
+  function withDeadline(promise, ms, message) {
+    var timer = null;
+    return Promise.race([
+      promise,
+      new Promise(function (resolve, reject) {
+        timer = setTimeout(function () {
+          var error = new Error(message || 'Model zamanında yanıt vermedi.');
+          error.name = 'Deadline';
+          reject(error);
+        }, ms);
+      })
+    ]).finally(function () { if (timer) clearTimeout(timer); });
   }
 
-  function parseImage(raw) {
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { throw new Error('Görsel yanıtı geçerli JSON değil.'); }
-    var candidate = data.candidates && data.candidates[0];
-    var parts = (candidate && candidate.content && candidate.content.parts) || [];
-    for (var i = 0; i < parts.length; i++) {
-      var part = parts[i];
-      if (part && part.inlineData && part.inlineData.data) {
-        var mime = part.inlineData.mimeType || 'image/png';
-        var binary = atob(part.inlineData.data);
-        var bytes = new Uint8Array(binary.length);
-        for (var b = 0; b < binary.length; b++) bytes[b] = binary.charCodeAt(b);
-        return new Blob([bytes], { type: mime });
-      }
-    }
-    var block = data.promptFeedback && data.promptFeedback.blockReason;
-    if (block) throw new Error('İstek güvenlik filtresine takıldı (' + block + ').');
-    throw new Error('Model görsel döndürmedi.');
-  }
-
-  function parseOpenAIImage(raw) {
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { throw new Error('OpenAI görsel yanıtı geçerli JSON değil.'); }
-    var item = data.data && data.data[0];
-    var base64 = item && (item.b64_json || (item.output && item.output[0] && item.output[0].b64_json));
-    if (!base64) throw new Error('OpenAI görsel döndürmedi.');
-    var binary = atob(base64);
-    var bytes = new Uint8Array(binary.length);
-    for (var b = 0; b < binary.length; b++) bytes[b] = binary.charCodeAt(b);
-    return new Blob([bytes], { type: 'image/png' });
-  }
-
-  function errorOf(status, raw) {
-    var detail = '';
+  function extractDetail(raw) {
     try {
       var parsed = JSON.parse(raw);
-      detail = String((parsed.error && parsed.error.message) || '');
-    } catch (e) { detail = String(raw || '').slice(0, 200); }
-    var error = new Error('');
-    error.status = status;
-    error.detail = detail;
-    if (status === 429) {
-      error.code = 'quota';
-      error.message = XSX.ai.activeProviderId() === 'openai'
-        ? 'OpenAI görsel kotası veya ücret limiti doldu. OpenAI faturalandırma ayarını kontrol et.'
-        : 'Ücretsiz görsel kotası doldu. Ücretsiz yerel taslak üreticisi devreye giriyor.';
-    } else if (status === 404) {
-      error.code = 'model';
-      error.message = 'Bu anahtar için görsel modeli bulunamadı (' + detail.slice(0, 80) + ').';
-    } else if (status === 400) {
-      error.code = 'request';
-      error.message = 'Görsel isteği reddedildi: ' + detail.slice(0, 160);
-    } else {
-      error.code = 'api';
-      error.message = 'Görsel üretimi başarısız (' + status + '): ' + detail.slice(0, 160);
+      var error = Array.isArray(parsed) ? (parsed[0] && parsed[0].error) : parsed.error;
+      return String((error && (error.message || error.type || error.status)) || '').slice(0, 300);
+    } catch (e) {
+      return String(raw || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
     }
-    return error;
   }
 
-  function attempt(model, prompt, ratio, modalities) {
-    if (XSX.ai.activeProviderId() === 'openai') {
-      var size = ratio === '16:9' ? '1536x1024' : (ratio === '9:16' ? '1024x1536' : '1024x1024');
-      var openAIPayload = {
-        model: model,
-        prompt: prompt,
-        n: 1,
-        size: size,
-        quality: 'medium',
-        output_format: 'png'
-      };
-      return transport(XSX.ai.providerInfo().base + '/images/generations', JSON.stringify(openAIPayload), 120000, 'openai').then(function (response) {
-        return response.text().then(function (raw) {
-          if (!response.ok) throw errorOf(response.status, raw);
-          return parseOpenAIImage(raw);
-        });
-      });
+  function mapError(raw) {
+    var detail = extractDetail(raw);
+    var suffix = detail ? ' (' + detail + ')' : '';
+    if (/SERVICE_DISABLED|has not been used in project|API is not enabled|enable it by visiting/i.test(detail)) {
+      return 'Gemini API bu Google projesinde etkin değil. AI Studio’da anahtarı aynı projede oluştur veya projede Gemini API’yi etkinleştir.';
     }
+    if (/referer|referrer|HTTP_REFERRER_BLOCKED/i.test(detail)) {
+      return 'Anahtarın site/tarayıcı kısıtlaması isteği engelliyor. AI Studio’da anahtarı "hiçbir kısıtlama yok" olarak oluşturup tekrar dene.';
+    }
+    if (/API_KEY_SERVICE_BLOCKED|requests? .*blocked|is blocked by|api restriction/i.test(detail)) {
+      return 'Anahtarın API kısıtlaması bu isteği engelliyor. AI Studio’da yeni anahtarı kısıtlamasız oluşturup tekrar yapıştır.';
+    }
+    if (/location is not supported|not available in your (country|region)/i.test(detail)) {
+      return 'Bulunduğun ülke/bölge Gemini API için desteklenmiyor. Ağ veya bölge ayarlarını kontrol etmen gerekebilir.';
+    }
+    if (/valid api key|api key not valid|api_key_invalid|invalid api key|incorrect api key|credential|unauthenticated|permission|expired|API_KEY/i.test(detail || String(raw || ''))) {
+      return 'API anahtarı Google AI Studio tarafından reddedildi' + suffix + '. Google AI Studio’dan yeni bir anahtar oluşturup tekrar yapıştır.';
+    }
+    if (/insufficient_quota|exceeded your current quota/i.test(detail) || status === 429) {
+      return 'Google AI Studio kota veya ücret limiti doldu' + suffix + '. Başka bir model otomatik denenecek; tümü dolduysa Google faturalandırma ayarını kontrol et.';
+    }
+    if (status === 401 || status === 403) return 'API anahtarı reddedildi' + suffix + '. Anahtarın Google AI Studio üzerinden alındığından emin ol.';
+    if (status === 404) {
+      if (/no longer available|not available to new users|has been retired|decommissioned/i.test(detail)) {
+        return 'Bu Gemini modeli yeni kullanıcılara kapatılmış. Güncel model otomatik seçilecek.' + suffix;
+      }
+      return 'Gemini modeli bulunamadı; güncel model otomatik denenecek.' + suffix;
+    }
+    if (status === 400) return 'Google AI Studio isteği reddetti' + suffix + '.';
+    if (status >= 500) return 'Google AI Studio sunucusu şu anda yanıt veremiyor. Daha sonra tekrar dene.';
+    return 'API isteği başarısız oldu (HTTP ' + (raw.status || '') + ')' + suffix + '.';
+  }
+
+  function errorState(message) {
+    var text = String(message || '');
+    if (/anahtar.*(reddedildi|geçersiz)|geçersiz.*anahtar/i.test(text)) return 'rejected';
+    if (/kota|istek sınırı|429/i.test(text)) return 'quota';
+    if (/model.*(bulunamadı|kapatılmış|aranıyor|denenecek)|404/i.test(text)) return 'model';
+    if (/zaman aşımı|ulaşılamadı|bağlantı|CORS|ağ/i.text) return 'network';
+    return 'error';
+  }
+
+  function modelChain(current, providerId) {
+    var id = providerId || activeProviderId();
+    var list = [];
+    var first = String(current || '').trim();
+    if (first && modelFits(id, first)) list.push(first);
+    ['gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'].forEach(function (model) {
+      if (list.indexOf(model) === -1) list.push(model);
+    });
+    return list.slice(0, 4);
+  }
+
+  var NATIVE_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+
+  function nativeComplete(model, config) {
+    var key = keyFor('google');
+    var url = NATIVE_BASE + '/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+    var systemParts = [];
+    var contents = [];
+    (config.messages || []).forEach(function (msg) {
+      if (!msg || msg.content == null || !String(msg.content).trim()) return;
+      if (msg.role === 'system') { systemParts.push(String(msg.content)); return; }
+      contents.push({ role: msg.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(msg.content) }] });
+    });
     var payload = {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { responseModalities: modalities }
+      contents: contents,
+      generationConfig: {
+        temperature: typeof config.temperature === 'number' ? config.temperature : 0.8,
+        maxOutputTokens: config.maxTokens || DEFAULT_MAX_TOKENS
+      }
     };
-    if (ratio && ratio !== '1:1') {
-      payload.generationConfig.imageConfig = { aspectRatio: ratio };
+    if (systemParts.length) payload.systemInstruction = { parts: [{ text: systemParts.join('\n\n') }] };
+    if (typeof config.thinkingBudget === 'number' && /^gemini-3/i.test(model)) {
+      payload.generationConfig.thinkingConfig = { thinkingBudget: config.thinkingBudget };
     }
-    var url = NATIVE + '/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key());
-    return transport(url, JSON.stringify(payload), 90000).then(function (response) {
+
+    return request(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(payload)
+    }, config.timeout).then(function (response) {
       return response.text().then(function (raw) {
-        if (!response.ok) throw errorOf(response.status, raw);
-        return parseImage(raw);
+        if (!response.ok) {
+          var error = new Error(mapError(raw));
+          error.status = response.status;
+          error.detail = extractDetail(raw);
+          throw error;
+        }
+        var data;
+        try { data = JSON.parse(raw); } catch (e) { throw new Error('API yanıtı geçerli JSON değil.'); }
+        var candidate = data.candidates && data.candidates[0];
+        var parts = (candidate && candidate.content && candidate.content.parts) || [];
+        var text = parts.map(function (part) { return part && part.text ? part.text : ''; }).join('');
+        if (!text.trim()) {
+          var block = data.promptFeedback && data.promptFeedback.blockReason;
+          throw new Error(block
+            ? 'Model yanıtı güvenlik filtresiyle engellendi (' + block + ').'
+            : 'Model boş yanıt döndürdü.');
+        }
+        return text.trim();
       });
     });
   }
 
-  function withStyle(prompt, style) {
-    var extra = STYLES[style] || STYLES.neon;
-    return String(prompt || '').trim() + '\n\nStyle: ' + extra + '. No text, no watermark, no logo.';
+  function nativeGenerate(model, parts, options) {
+    options = options || {};
+    var key = keyFor('google');
+    var url = NATIVE_BASE + '/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+    var payload = {
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: {
+        temperature: typeof options.temperature === 'number' ? options.temperature : 0.2,
+        maxOutputTokens: options.maxTokens || DEFAULT_MAX_TOKENS
+      }
+    };
+    if (options.system) payload.systemInstruction = { parts: [{ text: String(options.system) }] };
+    if (typeof options.thinkingBudget === 'number' && /^gemini-3/i.test(model)) {
+      payload.generationConfig.thinkingConfig = { thinkingBudget: options.thinkingBudget };
+    }
+
+    return request(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(payload)
+    }, options.timeout || 45000).then(function (response) {
+      return response.text().then(function (raw) {
+        if (!response.ok) {
+          var error = new Error(mapError(raw));
+          error.status = response.status;
+          error.detail = extractDetail(raw);
+          throw error;
+        }
+        var data;
+        try { data = JSON.parse(raw); } catch (e) { throw new Error('API yanıtı geçerli JSON değil.'); }
+        var candidate = data.candidates && data.candidates[0];
+        var pieces = (candidate && candidate.content && candidate.content.parts) || [];
+        var text = pieces.map(function (part) { return part && part.text ? part.text : ''; }).join('');
+        if (!text.trim()) {
+          var block = data.promptFeedback && data.promptFeedback.blockReason;
+          var finish = candidate && candidate.finishReason;
+          throw new Error(block
+            ? 'Model yanıtı güvenlik filtresiyle engellendi (' + block + ').'
+            : (finish === 'MAX_TOKENS' ? 'Model yanıtı token sınırına takıldı.' : 'Model boş yanıt döndürdü.'));
+        }
+        return text.trim();
+      });
+    });
   }
 
-  function generateAI(options) {
+  function geminiToolRound(model, contents, options) {
     options = options || {};
-    var prompt = String(options.prompt || '').trim();
-    if (!prompt) return Promise.reject(new Error('Görsel için bir istem yaz.'));
-    var styled = withStyle(prompt, options.style);
-    var providerId = XSX.ai.activeProviderId();
-    var models = providerId === 'openai' ? ['gpt-image-2.6-flare', 'gpt-image-2.5-flare'] : MODELS;
-    var lastError = null;
-
-    function tryModel(index) {
-      if (index >= models.length) {
-        throw lastError || new Error('Bu anahtar görsel modeli döndürmedi.');
+    var key = keyFor('google');
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+    var payload = {
+      contents: contents,
+      generationConfig: {
+        temperature: typeof options.temperature === 'number' ? options.temperature : 0.3,
+        maxOutputTokens: options.maxTokens || DEFAULT_MAX_TOKENS
       }
-      var model = models[index];
-      return attempt(model, styled, options.ratio, ['TEXT', 'IMAGE']).catch(function (error) {
-        if (providerId === 'google' && error.status === 400) {
-          return attempt(model, styled, options.ratio, ['IMAGE']);
+    };
+    if (options.system) payload.systemInstruction = { parts: [{ text: String(options.system) }] };
+    if (typeof options.thinkingBudget === 'number' && /^gemini-3/i.test(model)) {
+      payload.generationConfig.thinkingConfig = { thinkingBudget: options.thinkingBudget };
+    }
+
+    return request(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }, options.timeout || 30000).then(function (response) {
+      return response.text().then(function (raw) {
+        if (!response.ok) {
+          var detail = extractDetail(raw);
+          var error = new Error(mapError(raw));
+          error.status = response.status;
+          error.detail = detail;
+          error.toolsUnsupported = response.status === 400 && /function|tool/i.test(detail) && !/thinking/i.test(detail);
+          throw error;
+        }
+        var data;
+        try { data = JSON.parse(raw); } catch (e) { throw new Error('API yanıtı geçerli JSON değil.'); }
+        var candidate = data.candidates && data.candidates[0];
+        var parts = (candidate && candidate.content && candidate.content.parts) || [];
+        var text = parts.map(function (part) { return part && part.text ? part.text : ''; }).join('');
+        var calls = parts.filter(function (part) { return part && part.functionCall && part.functionCall.name; })
+          .map(function (part) {
+            return {
+              id: part.functionCall.id || '',
+              name: part.functionCall.name,
+              args: part.functionCall.args && typeof part.functionCall.args === 'object' ? part.functionCall.args : {}
+            };
+          });
+        if (!text.trim() && !calls.length) {
+          var block = data.promptFeedback && data.promptFeedback.blockReason;
+          throw new Error(block ? 'Model yanıtı güvenlik filtresiyle engellendi (' + block + ').' : 'Model boş yanıt döndürdü.');
+        }
+        return { text: text.trim(), parts: parts, calls: calls };
+      });
+    });
+  }
+
+  function generateFromParts(parts, options) {
+    if (!isReady()) {
+      return Promise.reject(new Error('Bu özellik için Gemini anahtarı gerekli.'));
+    }
+    var models = modelChain(providerInfo().model, providerInfo().id);
+    function attempt(index) {
+      return geminiToolRound(models[index], parts, {
+        temperature: 0, maxTokens: 700, timeout: 60000, thinkingBudget: 0
+      }).catch(function (error) {
+        if (error && (error.status === 404 || error.status === 429 || error.status === 503) && index + 1 < models.length) {
+          return attempt(index + 1);
         }
         throw error;
-      }).then(function (blob) {
-        return save(blob, { prompt: prompt, style: options.style, ratio: options.ratio, source: 'ai', model: model });
+      });
+    }
+    return attempt(0);
+  }
+
+  function decodeBase64(value) {
+    var binary = atob(String(value || ''));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function encodeBase64(bytes) {
+    var binary = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function transcribeAudio(base64, mimeType) {
+    if (!base64) return Promise.reject(new Error('Ses kaydı boş.'));
+    var lang = (settings().assistantLang === 'en') ? 'İngilizce' : 'Türkçe';
+    return generateFromParts([
+      { text: 'Bu ses kaydını olduğu gibi yazıya dök. Yalnızca duyduğun ' + lang + ' metni yaz; açıklama, etiket, tırnak veya çeviri ekleme. Konuşma yoksa boş yanıt ver.' },
+      { inlineData: { mimeType: mimeType || 'audio/wav', data: base64 } }
+    ], { temperature: 0, maxTokens: 700, timeout: 60000, thinkingBudget: 0 });
+  }
+
+  function describeImage(base64, mimeType, question) {
+    if (!base64) return Promise.reject(new Error('Görüntü boş.'));
+    var prompt = String(question || '').trim() ||
+      'Bu karede ne olduğunu kısaca anlat. Önce en önemli şeyi söyle, sonra ayrıntı ver. Emin olmadığın yeri belirt.';
+    return generateFromParts([
+      { text: 'Kameradan alınan bu kareyi incele. ' + prompt + ' Yanıtı Türkçe, doğal ve kısa tut.' },
+      { inlineData: { mimeType: mimeType || 'image/jpeg', data: base64 } }
+    ], { temperature: 0.4, maxTokens: 900, timeout: 60000, thinkingBudget: 0 });
+  }
+
+  function complete(config) {
+    config = config || {};
+    if (!isReady()) {
+      return Promise.reject(new Error('Bu özellik için Gemini anahtarı gerekli.'));
+    }
+
+    var info = providerInfo();
+    var providerId = info.id;
+    var apiKey = info.key;
+    var url;
+    try { url = endpoint(); }
+    catch (e) { return Promise.reject(e); }
+
+    var requestedModel = String(config.model || info.model || '').trim();
+    var models = config.__exactModel ? [requestedModel] : modelChain(info.model, providerId);
+    var nativeUsed = {};
+
+    function useModel(model) {
+      if (model !== settings().apiModel) {
+        try { XSX.settings.set({ apiModel: model }); } catch (e) { /* yoksay */ }
+      }
+    }
+
+    function attempt(index) {
+      var model = models[index];
+      var controller = null;
+      var timeout = null;
+      try {
+        controller = new AbortController();
+        timeout = setTimeout(function () { controller.abort(); }, config.timeout || 45000);
+      } catch (e) { controller = null; }
+
+      var body = {
+        model: model,
+        messages: config.messages || [],
+        temperature: typeof config.temperature === 'number' ? config.temperature : 0.8,
+        stream: false
+      };
+      body[providerId === 'openai' ? 'max_completion_tokens' : 'max_tokens'] = config.maxTokens || DEFAULT_MAX_TOKENS;
+
+      var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+      if (providerId === 'google') headers['x-goog-api-key'] = apiKey;
+      var options = {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(body)
+      };
+      if (controller) options.signal = controller.signal;
+
+      function nextModel(error) {
+        if (!config.__exactModel && error && (error.status === 404 || error.status === 429 || error.status === 403 || error.status === 503) && index + 1 < models.length) {
+          var next = models[index + 1];
+          useModel(next);
+          setStatus('model', 'Yedek model deneniyor: ' + next);
+          return attempt(index + 1);
+        }
+        throw error;
+      }
+
+      return request(url, options, config.timeout).then(function (response) {
+        return response.text().then(function (raw) {
+          if (!response.ok) {
+            var error = new Error(mapError(raw));
+            error.status = response.status;
+            error.detail = extractDetail(raw);
+            throw error;
+          }
+          var data;
+          try { data = JSON.parse(raw); }
+          catch (e) { throw new Error('API yanıtı geçerli JSON değil.'); }
+          var choice = data.choices && data.choices[0];
+          var content = choice && choice.message && choice.message.content;
+          if (Array.isArray(content)) {
+            content = content.map(function (part) { return typeof part === 'string' ? part : (part.text || ''); }).join('');
+          }
+          var finish = choice && choice.finish_reason;
+          if (!content || !String(content).trim()) {
+            if (finish === 'length' && !config.__grew) {
+              return complete(Object.assign({}, config, {
+                maxTokens: Math.min(32768, (config.maxTokens || DEFAULT_MAX_TOKENS) * 2),
+                __grew: true
+              }));
+            }
+            throw new Error(finish === 'length'
+              ? 'Model yanıtı token sınırına takıldı. Daha kısa bir soruyla tekrar dene.'
+              : 'Model boş yanıt döndürdü.');
+          }
+          useModel(model);
+          setStatus('ok', '');
+          if (finish === 'length' && !config.__grew) {
+            var roomier = Object.assign({}, config, {
+              maxTokens: Math.min(32768, Math.max(16384, (config.maxTokens || DEFAULT_MAX_TOKENS) * 2)),
+              __grew: true
+            });
+            roomier.messages = (config.messages || []).concat([
+              { role: 'assistant', content: String(content).trim() },
+              { role: 'user', content: 'Devam et ve görevi tamamla; baştan tekrar başlama.' }
+            ]);
+            return complete(roomier);
+          }
+          return String(content).trim();
+        });
       }).catch(function (error) {
-        lastError = error;
-        if (error.code === 'quota' || error.code === 'request') throw error;
-        return tryModel(index + 1);
+        var status = error && error.status;
+        var detail = String((error && error.detail) || '');
+        var modelIssue = /model|generatecontent|version/i.test(detail);
+        if (providerId === 'google' && (status === 404 || status === 405) && !modelIssue && !nativeUsed[model]) {
+          nativeUsed[model] = true;
+          setStatus('model', 'Alternatif Gemini uç noktası deneniyor: ' + model);
+          return nativeComplete(model, config).then(function (text) {
+            useModel(model);
+            setStatus('ok', '');
+            return text;
+          }).catch(function (nativeError) {
+            return nextModel(nativeError);
+          });
+        }
+        return nextModel(error);
+      }).catch(function (error) {
+        if (error && error.name === 'AbortError') {
+          setStatus('network', 'timeout');
+          throw new Error('Model yanıtı zaman aşımına uğradı. Bağlantıyı kontrol edip tekrar dene.');
+        }
+        if (error && error.message) {
+          setStatus(errorState(error.message), error.message);
+          throw error;
+        }
+        setStatus('network', '');
+        throw new Error('API sunucusuna ulaşılamadı. İnternet bağlantısını kontrol edip tekrar dene.');
+      }).finally(function () {
+        if (timeout) clearTimeout(timeout);
       });
     }
 
-    return tryModel(0);
-  }
-
-  function seeded(text) {
-    var h = 2166136261;
-    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return function () {
-      h += 0x6d2b79f5;
-      var t = h;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  var PALETTES = {
-    neon: ['#12082b', '#3b0764', '#22d3ee', '#f472b6'],
-    cinematic: ['#0b0f14', '#1f2937', '#f59e0b', '#93c5fd'],
-    '3d': ['#0a0f1e', '#312e81', '#a5b4fc', '#f0abfc'],
-    minimal: ['#0d0d12', '#1b1b24', '#e5e7eb', '#a78bfa'],
-    anime: ['#1a0b2e', '#7e22ce', '#fda4af', '#fef08a'],
-    product: ['#08080c', '#1c1917', '#e7e5e4', '#facc15']
-  };
-
-  function wrapText(ctx, text, maxWidth, maxLines) {
-    var words = String(text || '').split(/\s+/);
-    var lines = [];
-    var line = '';
-    for (var i = 0; i < words.length; i++) {
-      var test = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(test).width > maxWidth && line) {
-        lines.push(line);
-        line = words[i];
-        if (lines.length >= maxLines) break;
-      } else {
-        line = test;
-      }
-    }
-    if (line && lines.length < maxLines) lines.push(line);
-    return lines;
-  }
-
-  function generateLocal(options) {
-    options = options || {};
-    var prompt = String(options.prompt || '').trim() || 'XSX AI görsel taslağı';
-    var ratio = options.ratio || '1:1';
-    var parts = ratio.split(':');
-    var base = 1024;
-    var w = base;
-    var h = base;
-    if (parts.length === 2) {
-      var rw = Number(parts[0]) || 1;
-      var rh = Number(parts[1]) || 1;
-      if (rw >= rh) h = Math.round(base * rh / rw);
-      else w = Math.round(base * rw / rh);
-    }
-    var palette = PALETTES[options.style] || PALETTES.neon;
-    var rand = seeded(prompt + '|' + ratio + '|' + (options.style || 'neon'));
-    return new Promise(function (resolve, reject) {
-      try {
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        var gradient = ctx.createLinearGradient(0, 0, w, h);
-        gradient.addColorStop(0, palette[0]);
-        gradient.addColorStop(0.55, palette[1]);
-        gradient.addColorStop(1, palette[0]);
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, w, h);
-
-        for (var g = 0; g < 3; g++) {
-          var cx = w * (0.2 + rand() * 0.6);
-          var cy = h * (0.2 + rand() * 0.6);
-          var radius = Math.max(w, h) * (0.24 + rand() * 0.3);
-          var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-          glow.addColorStop(0, (g % 2 ? palette[2] : palette[3]) + 'aa');
-          glow.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = glow;
-          ctx.fillRect(0, 0, w, h);
-        }
-
-        ctx.save();
-        ctx.globalAlpha = 0.22;
-        ctx.strokeStyle = palette[2];
-        ctx.lineWidth = 1;
-        for (var x = 0; x <= w; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-        for (var y = 0; y <= h; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        ctx.restore();
-
-        for (var s = 0; s < 9; s++) {
-          var size = 40 + rand() * Math.min(w, h) * 0.28;
-          var px = rand() * (w - size);
-          var py = rand() * (h - size);
-          ctx.save();
-          ctx.translate(px + size / 2, py + size / 2);
-          ctx.rotate((rand() - 0.5) * 1.6);
-          ctx.globalAlpha = 0.14 + rand() * 0.24;
-          ctx.strokeStyle = s % 2 ? palette[3] : palette[2];
-          ctx.lineWidth = 2 + rand() * 5;
-          if (s % 3 === 0) {
-            ctx.beginPath();
-            ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
-            ctx.stroke();
-          } else if (s % 3 === 1) {
-            ctx.strokeRect(-size / 2, -size / 2, size, size);
-          } else {
-            ctx.beginPath();
-            ctx.moveTo(-size / 2, size / 2);
-            ctx.lineTo(0, -size / 2);
-            ctx.lineTo(size / 2, size / 2);
-            ctx.closePath();
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        var shade = ctx.createLinearGradient(0, h * 0.55, 0, h);
-        shade.addColorStop(0, 'rgba(0,0,0,0)');
-        shade.addColorStop(1, 'rgba(0,0,0,0.86)');
-        ctx.fillStyle = shade;
-        ctx.fillRect(0, h * 0.4, w, h * 0.6);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        ctx.font = '700 ' + Math.round(Math.min(w, h) * 0.052) + 'px "Segoe UI", system-ui, sans-serif';
-        var lines = wrapText(ctx, prompt, w * 0.84, 3);
-        var lineHeight = Math.round(Math.min(w, h) * 0.075);
-        lines.forEach(function (line, index) {
-          ctx.fillText(line, w * 0.08, h - Math.round(h * 0.1) - (lines.length - 1 - index) * lineHeight);
-        });
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.font = '600 ' + Math.round(Math.min(w, h) * 0.025) + 'px "Cascadia Code", Consolas, monospace';
-        ctx.fillText('XSX AI • YEREL TASLAK • ' + ratio, w * 0.08, h - Math.round(h * 0.04));
-
-        canvas.toBlob(function (blob) {
-          if (!blob) { reject(new Error('Yerel taslak oluşturulamadı.')); return; }
-          save(blob, { prompt: prompt, style: options.style, ratio: ratio, source: 'local', model: 'yerel-taslak' })
-            .then(resolve, reject);
-        }, 'image/png');
-      } catch (error) {
-        reject(error);
-      }
+    return attempt(0).catch(function (error) {
+      if (config.__modelRetried) throw error;
+      var state = errorState((error && error.message) || '');
+      var retryable = (error && (error.status === 404 || error.status === 429 || error.status === 503)) ||
+        state === 'model' || state === 'quota';
+      if (!retryable) throw error;
+      setStatus('model', 'Çalışan ' + info.label + ' modeli aranıyor…');
+      return discoverModel({ timeout: 12000 }).then(function () {
+        return complete(Object.assign({}, config, { __modelRetried: true }));
+      });
     });
   }
 
-  XSX.images = {
-    generateAI: generateAI,
-    generateLocal: generateLocal,
-    list: list,
-    get: get,
-    remove: remove,
-    save: save,
-    styles: STYLES
+  function systemPrompt(mode, lang) {
+    var userName = XSX.memory.getUserName();
+    var nameLine = userName ? ' Kullanıcının adı: ' + userName + '.' : '';
+    var today = '';
+    try { today = ' Bugünün tarihi: ' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'; }
+    catch (e) { today = ''; }
+
+    if (lang === 'en') {
+      return 'You are XSX AI, a helpful Turkish-speaking AI assistant. Today is ' + new Date().toLocaleDateString('en-US') + '. ' + nameLine + ' Assist the user in Turkish or English. Follow instructions exactly. Use tools when needed. Report results faithfully.';
+    }
+    return 'XSY SA'nın kullanıcısı için faydalı bir yapay zeka asistanısın. Bugünün tarihi: ' + new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + '. ' + nameLine + ' Kullanıcıya Türkçe veya İngilizce yardımcı ol. Talimatları birebir uygula. Araç gerektiğinde kullan. Sonuçları güvenilirlikle raporla.';
+  }
+
+  window.XSXS = {
+    init: function() {
+      var s = settings();
+      if (s.googleApiKey) $('xsx-helper-key').value = s.googleApiKey;
+    },
+    generate: function(key, model, prompt) {
+      return geminiToolRound(model, [{ role: 'user', parts: [{ text: prompt }] }]);
+    },
+    hasKey: function() {
+      return !!$('xsx-helper-key').value;
+    },
+    hasGoogleKey: function() {
+      return !!$('xsx-helper-key').value && /^(AIza[0-9A-Za-z_-]{8,}|AQ\.[A-Za-z0-9._-]{10,})$/.test($('xsx-helper-key').value);
+    },
+    complete: function() { return true; }
   };
-})(window.XSX = window.XSX || {});
+})();

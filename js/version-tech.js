@@ -1,8 +1,7 @@
 'use strict';
 /* Sürüm kartlarına basınca o sürümün kullandığı teknolojileri gösterir. */
 (function () {
-  var ALL_ZIP = 'https://xsxai.github.io/indir/XSX-AI-Tum-Surumler-Web.zip';
-  var VR_ZIP = 'https://xsxai.github.io/indir/';
+  var ALL_ZIP = 'indir/XSX-AI-Tum-Surumler-Web.zip';
 
   var versions = {
     '1-0': {
@@ -56,7 +55,7 @@
     '2-2': {
       title: 'XSX AI 2.2.0',
       tagline: 'Mod merkezi: tek sohbettən çok amaçlı çalışma.',
-      image: 'assets/avatar/xsx-anime.webp',
+      image: 'assets/avatar/xsx-anime.png',
       alt: 'XSX AI 2.2 mod merkezini temsil eden anime karakter görseli',
       note: '2.2, farklı görevler için hazır modlar getirir; ses etkileşimi belirginleşir.',
       stack: ['HTML', 'CSS', 'JavaScript', 'SpeechRecognition', 'SpeechSynthesis', 'Mod motoru'],
@@ -88,7 +87,7 @@
     '2-4': {
       title: 'XSX AI 2.4.0',
       tagline: 'Tam uygulama: 3D robot, stüdyolar, Windows.',
-      image: 'assets/avatar/xsx-anime-konusma.webp',
+      image: 'assets/avatar/xsx-anime-konusma.png',
       alt: 'XSX AI 2.4 konuşan karakter ve stüdyo arayüzü görseli',
       note: '2.4 artık bir PWA; 3D karakter ve yerel proje araçları WebGL tarafında çalışır.',
       stack: ['HTML', 'CSS', 'JavaScript', 'PWA', 'Three.js / WebGL', 'IndexedDB', 'BYOK'],
@@ -119,36 +118,18 @@
     },
     '3-1': {
       title: 'XSX AI 3.1 Nova',
-      tagline: 'Güncel sürüm: AI video, meme ve Meta Quest 3 VR.',
+      tagline: 'Güncel sürüm: AI video, meme ve konuşan karakter.',
       image: 'assets/foto/xsx-sokak.png',
-      alt: 'XSX AI 3.1 AI video ve VR dünyasını temsil eden neon sokak görseli',
-      note: '3.1, Gemini Omni video ve WebXR sinesmasını tek pakette birleştirir; indirmeler LZMA ile tek dosyadan kurulur.',
-      stack: ['HTML', 'CSS', 'JavaScript', 'PWA', 'Gemini Omni', 'WebXR / Quest 3', 'Canvas + WebGL', 'Service Worker + LZMA'],
+      alt: 'XSX AI 3.1 AI video dünyasını temsil eden neon sokak görseli',
+      note: '3.1, Gemini Omni video ve üretim araçlarını tek pakette birleştirir; indirmeler LZMA ile tek dosyadan kurulur.',
+      stack: ['HTML', 'CSS', 'JavaScript', 'PWA', 'Gemini Omni', 'Canvas + WebGL', 'Service Worker + LZMA'],
       details: [
         'Gerçek AI video: Gemini Omni 8/15 sn, OpenAI senaryolu 45 sn kurgu.',
         'Konuşan karakter ve meme videosu modu.',
-        'Meta Quest 3 için WebXR sineması ve Meta oyunları.',
         'Dosyalar tek sıkıştırılmış paketten Service Worker ile tam bayt olarak kurulur.'
       ],
       open: 'surum/3-1.html',
-      zip: ALL_ZIP,
-      vr: true
-    },
-    vr: {
-      title: 'XSX AI VR · Meta Quest 3',
-      tagline: 'WebXR sineması: AI videoları ve oyunlar başına gelir.',
-      image: 'assets/icons/xsx-vr-logo.svg',
-      alt: 'XSX AI WebXR Quest 3 logosu',
-      note: 'VR paketi yerel kurulum gerektirmez; Quest Browser içinde WebXR olarak açılır.',
-      stack: ['WebXR', 'WebGL / Three.js', 'Web Audio', 'PWA', 'Quest Browser'],
-      details: [
-        '1.0 ve 3.1 VR dünyaları aynı pakette gelir.',
-        'AI videolarını sinema ekranında, Meta oyunlarını ev ortamında oynatır.',
-        'Kulaklık, yumruk ve enerji silahı gibi etkileşimler WebXR üzerindedir.',
-        'APK veya native sideload yoktur; ZIP içindeki BASLAT-VR.html ile açılır.'
-      ],
-      open: 'vr.html',
-      zip: ''
+      zip: ALL_ZIP
     }
   };
 
@@ -163,7 +144,6 @@
   var elDetails = document.getElementById('tech-details');
   var elOpen = document.getElementById('tech-open');
   var elZip = document.getElementById('tech-zip');
-  var elVr = document.getElementById('tech-vr');
   var closeBtn = dialog.querySelector('.tech-dialog-close');
   var lastTrigger = null;
 
@@ -194,7 +174,6 @@
 
     elOpen.href = data.open;
     elZip.href = data.zip;
-    elVr.hidden = !data.vr;
   }
 
   function openFrom(trigger) {
