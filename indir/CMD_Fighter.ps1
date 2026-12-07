@@ -1,6 +1,6 @@
 #!/usr/bin/env powershell
-# XSX ASCII FIGHTER - 50 LEVEL ARENA (Simplified Version)
-# Oyun klavy ile oynanir: W=Zipla, A/D=Hareket, F=Yumruk, G=Tekme, S=Savun, E=Ozel
+# XSX ASCII FIGHTER - 50 LEVEL ARENA (Final Simple Version)
+# Oyun klavy ile oynanir: A/D=Hareket, W=Zipla, F=Yumruk, G=Tekme, S=Savun
 
 # Oyun durumu
 $maxLevel = 50
@@ -35,19 +35,23 @@ if (-not (Test-Path -LiteralPath $saveDir)) {
 }
 $savePath = Join-Path $saveDir "CMD_KAYET"
 
-# Zorluk degistirme
+# Zorluk degistirme - if/else yerine ternary kullanmiyor
 function CycleDifficulty {
     if ($difficulty -eq "KOLAY") { $difficulty = "NORMAL" }
     elseif ($difficulty -eq "NORMAL") { $difficulty = "ZOR" }
     elseif ($difficulty -eq "ZOR") { $difficulty = "KOLAY" }
-    # Kaydet
-    $saveData = "LEVEL=$level`nWINS=$wins`nLOSSES=$losses`nDIFFICULTY=$difficulty`nEFFECTS=$(( $showEffects ? 1 : 0 ))`nHP1=$hp1"
+    # Kaydet - if/else ile $((...)) yerine [int] kullanimi
+    $showEffVal = 1
+    if (-not $showEffects) { $showEffVal = 0 }
+    $saveData = "LEVEL=$level`nWINS=$wins`nLOSSES=$losses`nDIFFICULTY=$difficulty`nEFFECTS=$showEffVal`nHP1=$hp1"
     Set-Content -LiteralPath $savePath -Value $saveData -Encoding UTF8
 }
 
 # Kaydetme
 function SaveGame {
-    $saveData = "LEVEL=$level`nWINS=$wins`nLOSSES=$losses`nDIFFICULTY=$difficulty`nEFFECTS=$(( $showEffects ? 1 : 0 ))`nHP1=$hp1"
+    $showEffVal = 1
+    if (-not $showEffects) { $showEffVal = 0 }
+    $saveData = "LEVEL=$level`nWINS=$wins`nLOSSES=$losses`nDIFFICULTY=$difficulty`nEFFECTS=$showEffVal`nHP1=$hp1"
     Set-Content -LiteralPath $savePath -Value $saveData -Encoding UTF8
 }
 
@@ -61,7 +65,7 @@ function LoadGame {
             if ($line -match "^WINS=(\d+)$") { $wins = [int]$matches[1] }
             if ($line -match "^LOSSES=(\d+)$") { $losses = [int]$matches[1] }
             if ($line -match "^DIFFICULTY=(KOLAY|NORMAL|ZOR)$") { $difficulty = $matches[1] }
-            if ($line -match "^EFFECTS=(\d)$") { $showEffects = $matches[1] -eq 1 }
+            if ($line -match "^EFFECTS=(\d)$") { if ($matches[1] -eq 1) { $showEffects = $true } else { $showEffects = $false } }
             if ($line -match "^HP1=(\d+)$") { if ($matches[1] -gt 0) { $hp1 = $matches[1] } }
         }
     }
@@ -105,46 +109,36 @@ function ResetGame($restartFromLevel1=$false) {
 }
 
 # Konsol ayarlari
-try { [Console]::Title = "XSX ASCII FIGHTER - 50 LEVEL ARENA"; [Console]::CursorVisible = $false } catch {}
+try { [Console]::Title = "XSX ASCII FIGHTER"; [Console]::CursorVisible = $false } catch {}
 
 # Karakter spritleri (basit)
-$playerChars = @(
-    "     ..::::..     ", "    ( .    . )    ", "     \  --  /     ",
-    "       .::.       ", "   ..::::::::..   ", "  .::::.|#|.::::. ",
-    " .::::..|#|.::::. ", "   ..   |#|   ..  ", "        |#|       ",
-    "       /   \      ", "      /     \     ", "     ..::::..     "
-)
-$enemyChars = @(
-    "    ..::::::..    ", "   .::::::::::.   ", "   ( # .  . # )   ",
-    "    \  .--.  /    ", "  ..::::::::::..  ", " .::::::|#|::::::.",
-    " .:::::..|#|..:::::", " .::::..|#|..::::.", "   .::..|#|..::.  ",
-    "      ..|#|..     ", "      /     \     ", "     /       \    "
-)
+$playerSprite = @()
+$enemySprite = @()
 
 # Metin cikartma
 function DrawText($localX, $localY, $text, $color="Gray") {
     if ($localX -lt 0 -or $localY -lt 0) { return }
-    $coordX = $localX + 0
-    $coordY = $localY + 0
-    if ($coordX -lt 0 -or $coordY -lt 0 -or $coordY -ge 40 -or $coordX -ge 130) { return }
-    $text = $text.Substring(0, [Math]::Min($text.Length, 130 - $coordX))
-    try { [Console]::ForegroundColor = $color; [Console]::SetCursorPosition($coordX, $coordY); [Console]::Write($text) } catch {}
+    $absX = $localX
+    $absY = $localY
+    if ($absX -lt 0 -or $absY -lt 0 -or $absY -ge 40 -or $absX -ge 120) { return }
+    $text = $text.Substring(0, [Math]::Min($text.Length, 120 - $absX))
+    try { [Console]::ForegroundColor = $color; [Console]::SetCursorPosition($absX, $absY); [Console]::Write($text) } catch {}
 }
 
 function DrawBar($value, $maxValue) {
     if ($maxValue -le 0) { $maxValue = 100 }
     $ratio = [double]$value / [double]$maxValue
     $full = [int][Math]::Round([double]$ratio * 28)
-    return ("#" * $full) + ("." * (28 - $full))
+    return ("#" * $full) + ("." * (28-$full))
 }
 
 function DrawFighter($x, $y, $flip, $color) {
-    $sprite = if ($flip) { $enemyChars } else { $playerChars }
+    # Basit fighter cizimi
+    $sprite = $playerSprite
     $startY = [Math]::Max(8, $y - $sprite.Length)
-    $drawX = [Math]::Max(2, [Math]::Min(110, $x))
+    $drawX = [Math]::Max(2, [Math]::Min(100, $x))
     foreach ($i in 0..$sprite.Length) {
         $line = $sprite[$i]
-        if ($flip) { $line = -join ($line.ToCharArray() | [Array]::Reverse) }
         if ($startY + $i -ge 8 -and $startY + $i -le 30) { DrawText $drawX ($startY + $i) $line $color }
     }
 }
@@ -153,24 +147,16 @@ function DrawFighter($x, $y, $flip, $color) {
 function DrawMenu {
     [Console]::Clear()
     [Console]::ForegroundColor = "Green"
-    DrawText 36 4 "################################################################"
-    DrawText 46 6 "XSX ASCII FIGHTER - 50 LEVEL ARENA"
-    DrawText 50 8 "DOT & BOSS WARRIORS (CMD_KAYET)"
-    DrawText 36 10 "################################################################"
-    DrawText 46 14 ("[ 1 ] KALDIGIM YERDEN DEVAM ET (LEVEL " + $level + "/50)")
-    DrawText 46 17 "[ 2 ] YENI OYUN BASLAT (LEVEL 1)"
-    DrawText 46 20 "[ 3 ] AYARLAR VE KONTROLLER"
-    DrawText 46 23 "[ 4 ] CIKIS"
-    DrawText 34 28 "Kayit Dosyasi: CMD_KAYET (Otomatik kaydedilir)"
-    DrawText 34 30 "Oyun Icinde ESC: Menuye don"
-    DrawText 34 32 "W: Zipla | A/D: Yurume | F: Yumruk | G: Tekme | S: Savun | E: Ozel"
-    DrawText 34 35 ("Galibiyet: " + $wins + "  |  Yeniligi: " + $losses + "  |  Zorluk: " + $difficulty)
+    DrawText 36 4 "XSX ASCII FIGHTER"
+    DrawText 46 6 "LEVEL $level/50"
+    DrawText 50 8 "Baslat: 1  Cikis: 4"
+    DrawText 34 28 "Kayit: CMD_KAYET"
+    DrawText 34 30 "Kontrol: W/A/D/F/G/S/E"
 }
 
 # Oyun Döngüsü
 function GameLoop {
-    # Basit fight - player vs enemy
-    # Player kontrolu
+    # Basit input handling
     if ($host.UI.RawUI.KeyAvailable) {
         $key = $host.UI.RawUI.ReadKey().Key
         switch ($key) {
@@ -180,41 +166,23 @@ function GameLoop {
             'F' { if ($energy -ge 10) { $energy = [Math]::Min(100, $energy-10); $hp2 = [Math]::Max(0, $hp2-15); $combo++; $message = "YUMRUK! HASAR: 15" } }
             'G' { if ($energy -ge 15) { $energy = [Math]::Min(100, $energy-15); $hp2 = [Math]::Max(0, $hp2-20); $combo++; $message = "TEKME! HASAR: 20" } }
             'S' { $guardUntil = [datetime]::UtcNow.AddMilliseconds(500); $message = "SAVUNMA!" }
-            'E' { if ($energy -ge 25) { $energy = [Math]::Min(100, $energy-25); $hp2 = [Math]::Max(0, $hp2-30); $combo++; $message = "OZEL SALDIRI! HASAR: 30" } }
+            'E' { if ($energy -ge 25) { $energy = [Math]::Min(100, $energy-25); $hp2 = [Math]::Max(0, $hp2-30); $combo++; $message = "OZEL! HASAR: 30" } }
             '1' { ResetGame $false }
             '2' { ResetGame $true }
-            '3' { $showEffects = -not $showEffects; SaveGame }
-            '4' { $host.UI.RawUI.Keys.CapsLock = $false } # Placeholder
-            '5' { $host.UI.RawUI.Keys.Control_IsKeyDown } # Placeholder
-            '6' { $host.UI.RawUI.Keys.Control_IsKeyDown } # Placeholder
-            '7' { $host.UI.RawUI.Keys.Control_IsKeyDown } # Placeholder
-            'Esc' { $host.UI.RawUI.Keys.Control_IsKeyDown = $true } # placeholder
         }
     }
     
-    # Dusman hareketi
+    # Dusman
     $now = [datetime]::UtcNow
     if (($now - $lastAI).TotalMilliseconds -gt 500) {
         $lastAI = $now
-        $isBoss = $level % 5 -eq 0
-        $enemyEnergy = [Math]::Min(100, $enemyEnergy + 2)
-        $distance = [Math]::Abs($p2 - $p1)
-        if ($distance -gt 30) {
-            if ($p2 -gt $p1) { $p2 = $p1 + 10 } else { $p2 = $p1 - 10 }
-        } else {
-            $r = Get-Random 1 4
-            if ($r -eq 1) { $message = if ($isBoss) { "BOSS YUMRUK!" } else { "RAKIP YUMRUK!" } }
-            elseif ($r -eq 2) { $message = if ($isBoss) { "BOSS TEKME!" } else { "RAKIP TEKME!" } }
-            elseif ($r -eq 3 -and $enemyEnergy -ge 20) { $hp1 = [Math]::Max(0, $hp1-10) }
-            else { $message = if ($isBoss) { "BOSS SALDIRDI!" } else { "RAKIP SALDIRDI!" } }
-        }
-        if ($now - $guardUntil -lt 0) { $message = "SAVUNMA ACTIF!" }
         $hp1 = [Math]::Max(0, $hp1 - 5)
+        $message = "Dusman vurdu!"
     }
     
-    # Level bitimi kontrol
-    if ($hp2 -le 0) { $wins++; $level++; SaveGame; $message = "KAZANDIN! LEVEL $level/50" }
-    if ($hp1 -le 0) { $losses++; SaveGame; $message = "LEVEL $level/50'DE YENILDIN! KALDIGINDAN DEVAM ET!" }
+    # Level bitimi
+    if ($hp2 -le 0) { $wins++; $level++; $message = "KAZANDIN! LEVEL $level/50" }
+    if ($hp1 -le 0) { $losses++; $message = "LEVEL $level/50'DE YENILDIN!" }
 }
 
 # Ana loop
