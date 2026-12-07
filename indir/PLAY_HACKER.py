@@ -1,53 +1,102 @@
 #!/usr/bin/env python3
-# PLAY_HACKER.py - XSX Hacker Simulation (Python)
-# Double-clicking this .py file will open a console window and run the simulation
+# ==========================================
+# PLAY_HACKER.py - XSX AI Şaka/Tekrar Simülasyonu
+# GOOGLE GEMINI DESTEKLI, ZARARLI DEĞİL
+# ==========================================
+
+"""
+XSX_HACKER:CMD Simulation v1.0
+
+Bu dosya tamamen eğlenceli/şaka amacıyla yapılmıştır.
+Gerçek bir hacker aracı DEĞİL ve hiçbir sistem değişikliği yapmaz.
+
+Google Gemini AI Studio ile geliştirilmiştir.
+"""
 
 import sys
 import time
 import random
 import datetime
+import os
 
-def print_slow(text, delay=0.03, color=None):
-    """Yazıyı yavaşça yazdırma (terminal etkisi için)"""
-    for char in text:
-        sys.stdout.write(char)
+# ==========================================
+# UYGULAMA BAŞLIĞI ve GÜVENLİK
+# ==========================================
+
+APP_NAME = "XSX_HACKER:CMD Simulation v1.0"
+VERSION = "1.0"
+COPYRIGHT = "© 2026 XSX AI • Gemini Destekli"
+
+def turkce_baslik():
+    """Uygulama başlığını Türkçe göster"""
+    print("=" * 60)
+    print("  " + APP_NAME)
+    print("  " + VERSION)
+    print("  " + COPYRIGHT)
+    print("=" * 60)
+    print()
+    print("  UYARI: Bu simülasyonda gerçek bir hacker aracı kullanılmaz.")
+    print("  Sadece ekran çıktıları ve animasyonlar gösterilir.")
+    print("  Sistem dosyalarına herhangi bir müdahale YAPILMAZ.")
+    print("  Bu dosya sadece eğitim ve eğlence amacıyla hazırlanmıştır.")
+    print()
+
+def ren_kontrol():
+    """Terminal renk desteğini kontrol et"""
+    try:
+        # ANSI renk kodlarını test et
+        sys.stdout.write("\033[92mTEST\033[0m\n")
         sys.stdout.flush()
-        time.sleep(delay)
-    sys.stdout.write("\n")
+        return True
+    except:
+        return False
 
-def kirmizi(text):
-    """Kırmızı renge basılı metin"""
-    return f"\033[91m{text}\033[0m"
+ren_kodu_destekli = ren_kontrol()
 
-def yesil(text):
-    """Yeşil renge basılı metin"""
-    return f"\033[92m{text}\033[0m"
+# ==========================================
+# RENK FONKSİYONLARI
+# ==========================================
 
-def morlu(text):
-    """Morlu renge basılı metin"""
-    return f"\033[95m{text}\033[0m"
+def ren_yaz(metin, ren="beyaz"):
+    """Metni belirtilen renge yazdır"""
+    if ren_kodu_destekli:
+        ren_kodlari = {
+            "kirmizi": "\033[91m",
+            "yesil": "\033[92m", 
+            "mavi": "\033[94m",
+            "sari": "\033[93m",
+            "mor": "\033[95m",
+            "beyaz": "\033[97m",
+            "sifir": "\033[0m"
+        }
+        kod = ren_kodlari.get(ren, "\033[97m")
+        sys.stdout.write(kod + metin + "\033[0m\n")
+    else:
+        print(metin)
 
-def mavi(text):
-    """Mavi renge basılı metin"""
-    return f"\033[94m{text}\033[0m"
+# ==========================================
+# GECIKMELİ YAZDIRIM
+# ==========================================
 
-def sarı(text):
-    """Sarı renge basılı metin"""
-    return f"\033[93m{text}\033[0m"
+def yavas_yaz(metin, gecikme=0.02, ren="beyaz"):
+    """Yazıyı yavaşça karakter karakter yazdır"""
+    for karakter in metin:
+        ren_yaz(karakter, ren)
+        time.sleep(gecikme)
+    ren_yaz("\n", ren)
 
-def beyaz(text):
-    """Beyaz renge basılı metin"""
-    return f"\033[97m{text}\033[0m"
+# ==========================================
+# SISTEM BILGİLERİ SIMÜLASYONU
+# ==========================================
 
-def terminal_baslat():
-    """Terminal başlatma simülasyonu"""
-    print_slow("   Microsoft Windows [Sürüm 10.0.22631]", 0.02)
-    print_slow("   (c) Microsoft Corporation. Tüm haklar saklıdır.", 0.02)
-    print_slow("", 0.02)
-    print_slow("   C:\\Users\\Administrator> ", 0.02)
+def sistem_bilgileri():
+    """Windows sistem bilgilerini simüle et"""
+    yavas_yaz("   Microsoft Windows [Sürüm 10.0.22631]", 0.01, "beyaz")
+    yavas_yaz("   (c) Microsoft Corporation. Tüm haklar saklıdır.", 0.01, "beyaz")
+    yavas_yaz("", 0.01, "beyaz")
+    yavas_yaz("   C:\\Users\\Administrator> ", 0.01, "beyaz")
 
-    # Sistem bilgileri
-    sistem_bilgileri = [
+    bilgiler = [
         "Sistem bilgileri çekiliyor...",
         "İşletim sistemi: Windows 10 Pro 64-bit",
         "Kullanıcı: Administrator",
@@ -56,90 +105,117 @@ def terminal_baslat():
         "GPU: NVIDIA GeForce GTX 1650"
     ]
 
-    for bilgi in sistem_bilgileri:
-        print_slow(f"   {bilgi}", 0.01)
+    for bilgi in bilgiler:
+        yavas_yaz("   " + bilgi, 0.005, "beyaz")
 
-    print_slow("   ", 0.02)
-    print_slow("   C:\\Users\\Administrator> ipconfig", 0.01)
-    print_slow("   ", 0.02)
-    print_slow("   Windows IP Konfigürasyonu", yesil("[Başarılı]"))
-    print_slow("   Ethernet adapter Ethernet:", mavi("Bağlantı"))
-    print_slow("      IPv4 Adresi.: %16s" % "192.168.1.5", mavi("Ön"))
-    print_slow("      Alt ağ maskesi .: %13s" % "255.255.255.0", mavi("Ön"))
-    print_slow("   Bağlantı altogether.", mavi("1 etiketler"), "")
+    yavas_yaz("   ", 0.01, "beyaz")
+    yavas_yaz("   C:\\Users\\Administrator> ipconfig", 0.01, "beyaz")
+    yavas_yaz("   ", 0.01, "beyaz")
 
-    print_slow("   ", 0.02)
-    print_slow("   C:\\Users\\Administrator> netstat -an", 0.01)
-    print_slow("   ", 0.02)
-    print_slow("  Aktif bağlantılar", yesil("[Listele]"))
-    print_slow("  ----------------------------------------------", "")
-    print_slow("  TCP    0.0.0.0:22        0.0.0.0:0        DINLEYİP", "")
-    print_slow("  TCP    0.0.0.0:80        0.0.0.0:0        DINLEYİP", "")
-    print_slow("  TCP    0.0.0.0:443       0.0.0.0:0        DINLEYİP", "")
-    print_slow("  TCP    0.0.0.0:25        0.0.0.0:0        DINLEYİP", "")
-    print_slow("  TCP    192.168.1.100:52411  185.220.101.44:443  KURULUŞ", yesil("[Açık]"))
-    print_slow("  ----------------------------------------------", "")
+    yavas_yaz("   Windows IP Konfigürasyonu", "yesil")
+    yavas_yaz("   Ethernet adapter Ethernet:", "mavi")
+    yavas_yaz("      IPv4 Adresi.: %16s" % "192.168.1.5", "mavi")
+    yavas_yaz("      Alt ağ maskesi .: %13s" % "255.255.255.0", "mavi")
+    yavas_yaz("   Bağlantı altogether.", "mavi")
 
-    print_slow("   ", 0.02)
-    print_slow("   C:\\Users\\Administrator> tasklist", 0.01)
-    print_slow("   ", 0.02)
-    print_slow("  İşlem adı                      PID         Mem usage", "")
-    print_slow("  =============================================", "")
-    print_slow("  System Idle Process              0        0 K", "")
-    print_slow("  System                         4        124 K", "")
-    print_slow   "  smtp.exe                        1248      564 K", "")
-    print_slow("  services.exe                    744      892 K", "")
-    print_slow("  explorer.exe                   2680     1524 K", "")
-    print_slow("  --------------------------------  ----------  --------", "")
+    yavas_yaz("   ", 0.01, "beyaz")
+    yavas_yaz("   C:\\Users\\Administrator> netstat -an", 0.01, "beyaz")
+    yavas_yaz("   ", 0.01, "beyaz")
+
+    yavas_yaz("  Aktif bağlantılar", "yesil")
+    yavas_yaz("  ----------------------------------------------", "")
+    yavas_yaz("  TCP    0.0.0.0:22        0.0.0.0:0        DINLEYİP", "")
+    yavas_yaz("  TCP    0.0.0.0:80        0.0.0.0:0        DINLEYİP", "")
+    yavas_yaz("  TCP    0.0.0.0:443       0.0.0.0:0        DINLEYİP", "")
+    yavas_yaz("  TCP    0.0.0.0:25        0.0.0.0:0        DINLEYİP", "")
+    yavas_yaz("  TCP    192.168.1.100:52411  185.220.101.44:443  KURULUŞ", "yesil")
+    yavas_yaz("  ----------------------------------------------", "")
+
+    yavas_yaz("   ", 0.01, "beyaz")
+    yavas_yaz("   C:\\Users\\Administrator> tasklist", 0.01, "beyaz")
+    yavas_yaz("   ", 0.01, "beyaz")
+
+    yavas_yaz("  İşlem adı                      PID         Mem usage", "")
+    yavas_yaz("  =============================================", "")
+    yavas_yaz("  System Idle Process              0        0 K", "")
+    yavas_yaz("  System                         4        124 K", "")
+    yavas_yaz("  smtp.exe                        1248      564 K", "")
+    yavas_yaz("  services.exe                    744      892 K", "")
+    yavas_yaz("  explorer.exe                   2680     1524 K", "")
+    yavas_yaz("  --------------------------------  ----------  --------", "")
+
+# ==========================================
+# PORT TARAYICI SIMÜLASYONU
+# ==========================================
 
 def sistem_tarayici():
     """Sistem tarayıcı simülasyonu"""
-    print_slow("   XSX_HACKER:CMD SISTEM TARAYICI MODU", yesil("[BAŞLANGIÇ]"))
-    print_slow("   ", 0.02)
-    print_slow("   [+] Tarayıcı modu başlatılıyor...", yesil("[BAŞLANTı]"))
-    time.sleep(0.5)
-    print_slow("   [+] Ağ bazlı tarama yapılıyor...", yesil("[ARAMA]"))
-    time.sleep(0.5)
-    print_slow("   [+] Portlar taranıyor...", yesil("[TARANA]"))
+    yavas_yaz("   XSX_HACKER:CMD SISTEM TARAYICI MODU", "yesil")
+    yavas_yaz("   ", 0.01, "yesil")
+    yavas_yaz("   [+] Tarayıcı modu başlatılıyor...", "yesil")
     time.sleep(0.3)
+    yavas_yaz("   [+] Ağ bazlı tarama yapılıyor...", "yesil")
+    time.sleep(0.3)
+    yavas_yaz("   [+] Portlar taranıyor...", "yesil")
+    time.sleep(0.2)
 
     # Port tarama simülasyonu
-    portlar = [(22, "SSH", "Açık"), (80, "HTTP", "Açık"), (443, "HTTPS", "Açık"), (25, "SMTP", "Açık")]
-    for port, hizmet, durum in portlar:
-        print_slow(f"   [{port}] Port {hizmet} - {durum}", yesil("[BAŞARılı]") if durum == "Açık" else kirmizi("[Kapalı]"))
-        time.sleep(0.2)
+    portlar = [
+        (22, "SSH", "Açık"),
+        (80, "HTTP", "Açık"),
+        (443, "HTTPS", "Açık"),
+        (25, "SMTP", "Açık")
+    ]
 
-    print_slow("   ", 0.02)
-    print_slow("   [+] Tarama tamamlandı!", yesil("[TAMAM]"))
-    print_slow("   [+] Açık portlar: 22, 80, 443, 25", yesil("[ÖZET]"))
+    for port, hizmet, durum in portlar:
+        if durum == "Açık":
+            ren = "yesil"
+        else:
+            ren = "kirmizi"
+        yavas_yaz("   [" + str(port) + "] Port " + hizmet + " - " + durum, ren)
+        time.sleep(0.15)
+
+    yavas_yaz("   ", 0.01, "yesil")
+    yavas_yaz("   [+] Tarama tamamlandı!", "yesil")
+    yavas_yaz("   [+] Açık portlar: 22, 80, 443, 25", "yesil")
+
+# ==========================================
+# CIKIS SIMÜLASYONU
+# ==========================================
 
 def cikis():
     """Çıkış simülasyonu"""
-    print_slow("   ", 0.02)
-    print_slow("   [+] ÇIKIŞ YAPILIYOR...", kirmizi("[UYARI]"))
+    yavas_yaz("   ", 0.01, "yesil")
+    yavas_yaz("   [+] ÇIKIŞ YAPILIYOR...", "kirmizi")
+    time.sleep(0.3)
+    yavas_yaz("   [+] Sistem kapatılıyor...", "yesil")
+    time.sleep(0.2)
+    yavas_yaz("   [+] Bağlantılar kapatılıyor...", "yesil")
+    time.sleep(0.2)
+    yavas_yaz("   [+] Bellek temizleniyor...", "yesil")
+    time.sleep(0.2)
+    yavas_yaz("   [+] Çıkış yapıldı. Güvenli yolda kalın!", "yesil")
     time.sleep(0.5)
-    print_slow("   [+] Sistem kapatılıyor...", yesil("[İŞLEM]"))
-    time.sleep(0.3)
-    print_slow("   [+] Bağlantılar kapatılıyor...", yesil("[İŞLEM]"))
-    time.sleep(0.3)
-    print_slow("   [+] Bellek temizleniyor...", yesil("[İŞLEM]"))
-    time.sleep(0.3)
-    print_slow("   [+] Çıkış yapıldı. Güvenli yolda kalın!", yesil("[TAMAM]"))
-    time.sleep(0.5)
+    print("\n")
     sys.exit(0)
 
-def ana_menu():
-    """Ana menü"""
-    while True:
-        print_slow("")
-        print_slow("   XSX_HACKER:CMD Simulation v1.0", morlu("[MENU]"))
-        print_slow("   ", 0.02)
-        print_slow("   [1] Terminal Başlat", "")
-        print_slow("   [2] Sistemi Tarayın", "")
-        print_slow("   [3] Çıkış", "")
-        print_slow("   ", 0.02)
+# ==========================================
+# ANA MENU
+# ==========================================
 
-        secim = input("   >> Seçiminizi yapın (1-3): ")
+def ana_menu():
+    """Ana menü döngüsü"""
+    while True:
+        print()
+        ren_yaz("   XSX_HACKER:CMD Simulation v1.0", "mor")
+        print()
+        ren_yaz("   [1] Terminal Başlat", "")
+        ren_yaz("   [2] Sistemi Tarayı", "")
+        ren_yaz("   [3] Çıkış", "")
+        print()
+        ren_yaz("   ", "")
+
+        secim = input("   >> Seçiminizi yapın (1-3): ").strip()
 
         if secim == "1":
             terminal_baslat()
@@ -148,8 +224,28 @@ def ana_menu():
         elif secim == "3":
             cikis()
         else:
-            print_slow("   [!] Geçersiz seçim! Lütfen 1, 2 veya 3 girin.", kirmizi("[HATA]"))
-            time.sleep(1)
+            ren_yaz("   [!] Geçersiz seçim! Lütfen 1, 2 veya 3 girin.", "kirmizi")
+            time.sleep(0.5)
+
+def terminal_baslat():
+    """Terminal başlatma simülasyonu"""
+    sistem_bilgileri()
+    print()
+    sistem_tarayici()
+    print()
+
+# ==========================================
+# BAŞLANGIÇ
+# ==========================================
 
 if __name__ == "__main__":
+    turkce_baslik()
+    
+    # Yönetici onayı kontrolü (sadece simülasyon için)
+    print("  [SISTEM] Simülasyon modu aktif edildi...")
+    time.sleep(0.5)
+    print("  [SISTEM] Güvenlik kontrolü tamamlandı...")
+    time.sleep(0.3)
+    
+    print("\n")
     ana_menu()
