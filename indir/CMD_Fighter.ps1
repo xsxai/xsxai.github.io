@@ -49,13 +49,11 @@ $savePath = Join-Path $saveDir "CMD_KAYET"
 
 # Zorluk degistirme fonksiyonu
 function CycleDifficulty {
-    switch ($difficulty) {
-        "KOLAY"  { $difficulty = "NORMAL" }
-        "NORMAL" { $difficulty = "ZOR" }
-        "ZOR"    { $difficulty = "KOLAY" }
-    }
+    if ($difficulty -eq "KOLAY") { $difficulty = "NORMAL" }
+    elseif ($difficulty -eq "NORMAL") { $difficulty = "ZOR" }
+    elseif ($difficulty -eq "ZOR") { $difficulty = "KOLAY" }
     # Kaydet
-    $lines = @("LEVEL=$level", "WINS=$wins", "LOSSES=$losses", "DIFFICULTY=$difficulty", "EFFECTS=$($showEffects ? 1 : 0)", "HP1=$hp1")
+    $lines = @("LEVEL=$level", "WINS=$wins", "LOSSES=$losses", "DIFFICULTY=$difficulty", "EFFECTS=$(( $showEffects ? 1 : 0 ))", "HP1=$hp1")
     Set-Content -LiteralPath $savePath -Value $lines -Encoding UTF8
     Write-Host "Zorluk degistirildi: $difficulty" -ForegroundColor Yellow
 }
@@ -64,7 +62,7 @@ function CycleDifficulty {
 function SaveGame {
     try {
         $lvlSafe = [Math]::Max(1, [Math]::Min($maxLevel, $level))
-        $lines = @("LEVEL=$lvlSafe", "WINS=$wins", "LOSSES=$losses", "DIFFICULTY=$difficulty", "EFFECTS=$($showEffects ? 1 : 0)", "HP1=$hp1")
+        $lines = @("LEVEL=$lvlSafe", "WINS=$wins", "LOSSES=$losses", "DIFFICULTY=$difficulty", "EFFECTS=$(( $showEffects ? 1 : 0 ))", "HP1=$hp1")
         Set-Content -LiteralPath $savePath -Value $lines -Encoding UTF8
         return $true
     } catch {
@@ -79,11 +77,21 @@ function LoadGame {
     try {
         $content = Get-Content -LiteralPath $savePath -ErrorAction Stop
         foreach ($line in $content) {
-            if ($line -match "^LEVEL=(\d+)$") { $level = [Math]::Max(1, [Math]::Min($maxLevel, [int]$matches[1])) }
-            if ($line -match "^WINS=(\d+)$") { $wins = [Math]::Max(0, [int]$matches[1]) }
-            if ($line -match "^LOSSES=(\d+)$") { $losses = [Math]::Max(0, [int]$matches[1]) }
-            if ($line -match "^DIFFICULTY=(KOLAY|NORMAL|ZOR)$") { $difficulty = $matches[1] }
-            if ($line -match "^EFFECTS=(\d)$") { $showEffects = ($matches[1] -eq 1) }
+            if ($line -match "^LEVEL=(\d+)$") { 
+                $level = [Math]::Max(1, [Math]::Min($maxLevel, [int]$matches[1])) 
+            }
+            if ($line -match "^WINS=(\d+)$") { 
+                $wins = [Math]::Max(0, [int]$matches[1]) 
+            }
+            if ($line -match "^LOSSES=(\d+)$") { 
+                $losses = [Math]::Max(0, [int]$matches[1]) 
+            }
+            if ($line -match "^DIFFICULTY=(KOLAY|NORMAL|ZOR)$") { 
+                $difficulty = $matches[1] 
+            }
+            if ($line -match "^EFFECTS=(\d)$") { 
+                $showEffects = ($matches[1] -eq 1) 
+            }
             if ($line -match "^HP1=(\d+)$") { 
                 $loadedHp = [int]$matches[1]
                 if ($loadedHp -gt 0) { $hp1 = [Math]::Min($maxHp1, $loadedHp) }
@@ -123,7 +131,7 @@ function GetEnemyAIDelayMs($lvl) {
 # Dusman hasar orani
 function GetEnemyDamageScale($lvl) {
     $lvlClamped = [Math]::Max(1, [Math]::Min($maxLevel, $lvl))
-    $scale = (1.0 + (($lvlClamped - 1) * 0.08)) * (1.0) # Basit multiplier
+    $scale = (1.0 + (($lvlClamped - 1) * 0.08)) * 1.0 # Basit multiplier
     if ($lvlClamped % 5 -eq 0) { $scale = $scale + 0.30 }
     return $scale
 }
@@ -190,7 +198,7 @@ $enemySprite = @(
     "  ..::::::::::..  ",
     " .::::::|#|::::::.",
     " .:::::..|#|..:::::",
-    " .::::..|#|..::::.",
+    " .::::..|#|..:::::",
     "   .::..|#|..::.  ",
     "      ..|#|..     ",
     "      /     \     ",
@@ -238,7 +246,7 @@ function DrawFighter($x, $groundY, $flip, $color, $isBoss, $isJumping, $actionSt
             "  ..::::::::::..  ",
             " .::::::|#|::::::.",
             " .:::::..|#|..:::::",
-            " .::::..|#|..::::.",
+            " .::::..|#|..:::::",
             "   .::..|#|..::.  ",
             "      ..|#|..     ",
             "      /     \     ",
@@ -307,7 +315,7 @@ function DrawFighter($x, $groundY, $flip, $color, $isBoss, $isJumping, $actionSt
 
 function DrawEffect($text, $color) {
     if (-not $showEffects) { return }
-    if ([datetime]::UtcNow -lt $effectUntil -and $text -ne "") {
+    if ($effectUntil -and [datetime]::UtcNow -lt $effectUntil -and $text -ne "") {
         $midX = [Math]::Max(6, [Math]::Min(108, [int][Math]::Floor(($p1 + $p2) / 2) - 4))
         DrawText $midX 12 $text $color
     }
@@ -388,9 +396,9 @@ function DrawGameStaticUI {
     DrawSceneFrame
     
     $isBoss = $level % 5 -eq 0
-    $enemyTitle = if ($isBoss) { "BOSS (LVL " + $level + "/50)" } else { "RAKIP (LVL " + $level + "/50)" }
+    $enemyTitle = if ($isBoss) { "BOSS (LVL " + $level + "/50)" } else { "RAKIP (LVL $level/50)" }
     $enemyColor = if ($isBoss) { "Magenta" } else { "Red" }
-    $banner = if ($isBoss) { "XSX ASCII FIGHTER - BOSS LEVEL " + $level + " / 50" } else { "XSX ASCII FIGHTER - LEVEL " + $level + " / 50" }
+    $banner = if ($isBoss) { "XSX ASCII FIGHTER - BOSS LEVEL " + $level + " / 50" } else { "XSX ASCII FIGHTER - LEVEL $level / 50" }
     
     DrawText 4 1 "=================================================================" "Green"
     DrawText 46 2 $banner ($enemyColor)
@@ -466,7 +474,7 @@ function DrawGame {
 }
 
 function PlayerAction($key) {
-    if ($screen -ne "GAME") { return }
+    if $screen -ne "GAME" { return }
     
     switch ($key) {
         65 { # A tusu - sola hareket
@@ -558,7 +566,7 @@ function PlayerAction($key) {
 }
 
 function EnemyTurn {
-    if ($hp1 -le 0 -or $hp2 -le 0) { return }
+    if $hp1 -le 0 -or $hp2 -le 0 { return }
     $now = [datetime]::UtcNow
     $aiDelay = GetEnemyAIDelayMs $level
     if (($now-$lastAI).TotalMilliseconds -lt $aiDelay) { return }
@@ -569,38 +577,38 @@ function EnemyTurn {
     $step = [Math]::Min(10, 3 + [int](($level - 1) / 4))
     $dmgScale = GetEnemyDamageScale $level
     
-    if ($distance -gt 26) {
-        if ($p2 -gt $p1) { $p2 = [Math]::Max($p1+14, $p2-$step) }
+    if $distance -gt 26 {
+        if $p2 -gt $p1 { $p2 = [Math]::Max($p1+14, $p2-$step) }
         else { $p2 = [Math]::Min($p1-14, $p2+$step) }
         $p2WalkStep = ($p2WalkStep + 1) % 2
-        $message = if ($isBoss) { "BOSS YAKLASIYOR!" } else { "LVL $level/50 RAKIP YAKLASIYOR!" }
+        $message = if $isBoss { "BOSS YAKLASIYOR!" } else { "LVL $level/50 RAKIP YAKLASIYOR!" }
     } else {
         $move = [Random]::MinMax(1, 6)
         
-        if ($move -eq 1) {
+        if $move -eq 1 {
             $p2Action = "PUNCH"
             $baseDmg = 10
-            $message = if ($isBoss) { "BOSS YUMRUK ATTI!" } else { "RAKIP YUMRUK ATTI!" }
+            $message = if $isBoss { "BOSS YUMRUK ATTI!" } else { "RAKIP YUMRUK ATTI!" }
             SetEffect "! DARBE !" "Red" 280
-        } elseif ($move -eq 2) {
+        } elseif $move -eq 2 {
             $p2Action = "KICK"
             $baseDmg = 15
-            $message = if ($isBoss) { "BOSS TEKME ATTI!" } else { "RAKIP TEKME ATTI!" }
+            $message = if $isBoss { "BOSS TEKME ATTI!" } else { "RAKIP TEKME ATTI!" }
             SetEffect "!! TEKME !!" "Red" 300
-        } elseif ($move -ge 3 -and $enemyEnergy -ge 25) {
+        } elseif $move -ge 3 -and $enemyEnergy -ge 25 {
             $p2Action = "SPECIAL"
             $baseDmg = 24
             $enemyEnergy -= 25
-            $message = if ($isBoss) { "BOSS ULTRA OZEL SALDIRI YAPTI!" } else { "RAKIP OZEL SALDIRI YAPTI!" }
+            $message = if $isBoss { "BOSS ULTRA OZEL SALDIRI YAPTI!" } else { "RAKIP OZEL SALDIRI YAPTI!" }
             SetEffect "### BOSS NOVA ###" "Magenta" 420
         } else {
             $p2Action = "PUNCH"
             $baseDmg = 7
-            $message = if ($isBoss) { "BOSS SALDIRDI!" } else { "RAKIP SALDIRDI!" }
+            $message = if $isBoss { "BOSS SALDIRDI!" } else { "RAKIP SALDIRDI!" }
             SetEffect "* VURUS *" "Yellow" 240
         }
         
-        if ($now -lt $jumpUntil -and $move -le 2) {
+        if $now -lt $jumpUntil -and $move -le 2 {
             $message += " ZIPLAYARAK SAVUSTURUDUN!"
             SetEffect "^ SAVUSTURULDU ^" "Green" 300
             return
@@ -608,7 +616,7 @@ function EnemyTurn {
         
         $damage = [Math]::Max(1, [int][Math]::Round($baseDmg * $dmgScale))
         
-        if ($now -lt $guardUntil) {
+        if $now -lt $guardUntil {
             $damage = [Math]::Max(1, [int]($damage/3))
             $message += " SAVUNMA HASARI AZALTTI!"
             SetEffect "[ BLOKLANDI ]" "Blue" 300
@@ -619,21 +627,19 @@ function EnemyTurn {
 }
 
 function HandlePauseInput($key, $fromGame) {
-    if ($fromGame) {
-        switch ($key) {
+    if $fromGame {
+        switch $key {
             27 { $lastFrameKey = ""; $lastScreen = ""; $screen = "GAME" }
             49 { $lastFrameKey = ""; $lastScreen = ""; $screen = "GAME" }
             50 { CycleDifficulty }
             51 { $showEffects = -not $showEffects; [void](SaveGame); $lastFrameKey = "" }
-            52 { # Alt+Enter tam ekran
-                try { [Console]::SetWindowSize(136, 42) } catch {}
-            }
+            52 { try { [Console]::SetWindowSize(136, 42) } catch {} }
             53 { [void](SaveGame); $lastFrameKey = "" }
             54 { $lastFrameKey = ""; $lastScreen = ""; $screen = "MENU" }
             55 { $lastFrameKey = ""; $lastScreen = ""; $running = $false }
         }
     } else {
-        switch ($key) {
+        switch $key {
             27 { $lastFrameKey = ""; $lastScreen = ""; $screen = "MENU" }
             49 { $lastFrameKey = ""; $lastScreen = ""; $screen = "MENU" }
             50 { CycleDifficulty }
@@ -647,16 +653,13 @@ function HandlePauseInput($key, $fromGame) {
 
 # Ana loop
 try {
-    [running] = $true
+    $running = $true
     
-    # Menü döngüsü
-    while ($running -and $screen -ne "EXIT") {
+    while $running -and $screen -ne "EXIT" {
         if $screen -eq "MENU" {
             DrawMenu
-            # Klavy girişi - basit olarak wait
             Start-Sleep -Milliseconds 100
-            # Basit klavye kontrolu (Console ReadKey)
-            if ($host.UI.RawUI.KeyAvailable) {
+            if $host.UI.RawUI.KeyAvailable {
                 $key = $host.UI.RawUI.ReadKey().Key
                 switch ($key) {
                     '1' { ResetGame $false }
@@ -702,19 +705,17 @@ try {
             DrawText 38 27 "FAREYLE SEC VEYA KLAVYE 1 / 2 / 3 TUSUNA BAS" "Yellow"
         }
         
-        # Klavyeden gelen olaylar
         if $host.UI.RawUI.KeyAvailable {
             $key = $host.UI.RawUI.ReadKey().Key
-            $vk = 0
             switch $key {
                 '1' { $vk = 49 }
                 '2' { $vk = 50 }
                 '3' { $vk = 51 }
                 '4' { $vk = 52 }
                 '5' { $vk = 53 }
-                '6' { $vk = 54 }
-                '7' { $vk = 55 }
-                '1' { $vk = 49 } # Tekrar
+                '5' { $vk = 54 }
+                '6' { $vk = 55 }
+                '1' { $vk = 49 }
                 '2' { $vk = 50 }
                 '3' { $vk = 51 }
             }
